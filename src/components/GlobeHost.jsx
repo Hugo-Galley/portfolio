@@ -31,7 +31,8 @@ export default function GlobeHost() {
   useEffect(() => { setMounted(!navigator.webdriver); }, []);
   const home = pathname === '/' || pathname === '/index.html';
   const index = projectIndex(pathname);
-  if (!mounted || !isDesktop) return null;
+  // the Wrapped story covers the whole screen: no globe behind it
+  if (!mounted || !isDesktop || /^\/wrapped\/?$/.test(pathname)) return null;
   const page = home ? null : index >= 0 ? index : 'lost';
   return (
     <Suspense fallback={null}>

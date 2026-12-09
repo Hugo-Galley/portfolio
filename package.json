@@ -18,7 +18,8 @@
     "test": "vitest",
     "predeploy": "npm run build",
     "deploy": "gh-pages -d build -f",
-    "wrapped:collect": "node scripts/wrapped/collect.mjs"
+    "wrapped:collect": "node scripts/wrapped/collect.mjs",
+    "wrapped:export": "node scripts/wrapped/export-cards.mjs"
   },
   "browserslist": {
     "production": [
