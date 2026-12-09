@@ -1,0 +1,34 @@
+# Hugo Galley
+
+> Développeur logiciel et DevOps, en alternance chez AXA et en formation d'ingénierie logicielle à l'EPSI Paris La Défense (2023 — 2028). Je travaille surtout en C# / .NET, en Python et avec Docker et la CI/CD. Je publie mes projets en open source et je contribue à d'autres.
+
+Le site existe en français (langue par défaut) et en anglais.
+
+## Expériences
+
+- **AXA** (actuellement) : alternant ingénieur logiciel et DevOps. Applications internes en C# .NET, pipelines CI/CD, conteneurisation Docker, cérémonies Agile.
+- **Deux stages d'ingénieur en développement** : un outil de monitoring du parc applicatif .NET de bout en bout (base de données, API, interface, CI/CD), puis un service Windows et une interface Blazor qui synchronisent un outil interne avec Dynamics 365 CRM.
+
+## Projets
+
+- [Clean Feed](https://galleyhugo.com/clean-feed/) : extension open source pour Firefox et Chrome qui masque les Shorts YouTube et les parties addictives d'Instagram (fil, Explorer, Reels). Sans compte ni collecte de données. Code : https://github.com/Hugo-Galley/clean-feed
+- [Numera](https://galleyhugo.com/numera/) : application auto-hébergée de budget, d'épargne et d'investissements. FastAPI, SQLite, React, serveur MCP pour l'interroger avec Claude, installation Docker en une commande. Code : https://github.com/Hugo-Galley/numera
+- [Phantom](https://galleyhugo.com/phantom/) : messagerie avec chiffrement de bout en bout, inspirée de Signal. Python et JavaScript.
+- [EasyWorkEnv](https://galleyhugo.com/easyworkenv/) : package Python publié sur PyPI pour gérer les variables d'environnement et les fichiers .env. Code : https://github.com/Hugo-Galley/EasyWorkEnv
+- [Cartography](https://galleyhugo.com/cartography/) : application .NET et Blazor qui inventorie les serveurs et applications d'une entreprise, avec recherche multicritère et analyse d'impact.
+- [Gmail AI Sort](https://galleyhugo.com/gmail-ai-sort/) : tri automatique des e-mails Gmail en 5 catégories avec un modèle de langage (Llama 3).
+- [SyncCRD2CRM](https://galleyhugo.com/sync-crd-crm/) : synchronisation bidirectionnelle entre des bases internes et Microsoft Dynamics 365, en .NET et Blazor.
+
+## Open source
+
+- [LeafWiki](https://github.com/perber/leafwiki) : wiki auto-hébergé auquel je contribue (pipeline CI/CD multi-plateforme, image Docker publiée à chaque release, support du CSS personnalisé).
+
+## Contact
+
+- [Portfolio](https://galleyhugo.com/)
+- [GitHub](https://github.com/Hugo-Galley)
+- [LinkedIn](https://www.linkedin.com/in/hugo-galley/)
+
+## Optional
+
+- [Sitemap](https://galleyhugo.com/sitemap.xml)
