@@ -28,6 +28,7 @@ const ROUTES = [
   '/easyworkenv/',
   '/numera/',
   '/clean-feed/',
+  '/wrapped/',
 ];
 
 /**
@@ -41,7 +42,8 @@ function startServer() {
       let filePath = join(BUILD_DIR, url);
 
       // Try the exact file, then index.html in that dir, then fallback to root index.html
-      if (!existsSync(filePath) || !filePath.includes('.')) {
+      // a path without an extension is a route (test the URL: the build folder's own path may contain dots)
+      if (!existsSync(filePath) || !url.split('/').pop().includes('.')) {
         const indexInDir = join(filePath, 'index.html');
         if (existsSync(indexInDir)) {
           filePath = indexInDir;
