@@ -17,7 +17,8 @@
     "preview": "vite preview",
     "test": "vitest",
     "predeploy": "npm run build",
-    "deploy": "gh-pages -d build -f"
+    "deploy": "gh-pages -d build -f",
+    "wrapped:collect": "node scripts/wrapped/collect.mjs"
   },
   "browserslist": {
     "production": [

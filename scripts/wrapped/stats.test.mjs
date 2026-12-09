@@ -30,6 +30,13 @@ test('isCountedFile excludes generated files', () => {
   expect(isCountedFile('src/App.jsx')).toBe(true);
 });
 
+test('isCountedFile excludes generated code and test snapshots', () => {
+  for (const p of ['frontend/src/lib/api/generated/openapi.json','frontend/src/lib/api/generated/schema.d.ts',
+                   'backend/tests/snapshots/analytics/a.json','src/__snapshots__/App.test.jsx.snap'])
+    expect(isCountedFile(p)).toBe(false);
+  expect(isCountedFile('backend/tests/test_api.py')).toBe(true);
+});
+
 test('languageOf maps extensions', () => {
   expect(languageOf('a.py')).toBe('Python'); expect(languageOf('a.jsx')).toBe('JavaScript');
   expect(languageOf('a.tsx')).toBe('TypeScript'); expect(languageOf('a.go')).toBe('Go');

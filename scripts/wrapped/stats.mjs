@@ -40,7 +40,10 @@ const LOCKFILES = new Set([
   'Cargo.lock', 'Gemfile.lock', 'composer.lock', 'Pipfile.lock', 'uv.lock',
   'Package.resolved', 'bun.lockb',
 ]);
-const GENERATED_DIRS = new Set(['build', 'dist', 'node_modules', 'vendor', '.next', 'coverage', '__pycache__']);
+const GENERATED_DIRS = new Set([
+  'build', 'dist', 'node_modules', 'vendor', '.next', 'coverage', '__pycache__',
+  'generated', 'snapshots', '__snapshots__',
+]);
 const BINARY_EXT = /\.(png|jpe?g|gif|webp|avif|ico|icns|svg|pdf|woff2?|ttf|otf|eot|mp3|mp4|mov|webm|zip|gz|tar|db|sqlite3?|pyc)$/i;
 
 // Lockfiles, build output, minified and binary files would inflate the line counts.
@@ -49,7 +52,7 @@ export function isCountedFile(path) {
   const base = parts[parts.length - 1];
   if (LOCKFILES.has(base)) return false;
   if (parts.slice(0, -1).some((p) => GENERATED_DIRS.has(p))) return false;
-  if (/\.min\.(js|css)$/i.test(base) || /\.map$/i.test(base)) return false;
+  if (/\.min\.(js|css)$/i.test(base) || /\.(map|snap)$/i.test(base)) return false;
   if (BINARY_EXT.test(base)) return false;
   return true;
 }
