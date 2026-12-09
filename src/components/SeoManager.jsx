@@ -59,6 +59,10 @@ const SEO_TRANSLATIONS = {
       title: 'Numera | Budget auto-hébergé - Hugo Galley',
       description: 'Numera : application auto-hébergée de suivi de budget, d\'épargne et d\'investissements (FastAPI, React, SQLite, Docker).',
     },
+    '/wrapped': {
+      title: 'Wrapped 2026 - Hugo Galley',
+      description: 'Mon année 2026 sur GitHub en vrais chiffres : contributions, série record, lignes écrites, langages, projet de l\'année et open source.',
+    },
   },
   en: {
     '/': {
@@ -92,6 +96,10 @@ const SEO_TRANSLATIONS = {
     '/numera': {
       title: 'Numera | Self-hosted Budget App - Hugo Galley',
       description: 'Numera: self-hosted app to track budget, savings and investments (FastAPI, React, SQLite, Docker).',
+    },
+    '/wrapped': {
+      title: 'Wrapped 2026 - Hugo Galley',
+      description: 'My 2026 on GitHub in real numbers (page in French): contributions, longest streak, lines written, languages, project of the year and open source.',
     },
   },
 };
