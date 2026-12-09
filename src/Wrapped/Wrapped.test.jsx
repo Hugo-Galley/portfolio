@@ -4,6 +4,7 @@ import fixture from './__fixtures__/wrapped-sample.json';
 import { CARDS } from './cards';
 import WrappedPage from './WrappedPage';
 import LinesCard from './cards/LinesCard';
+import OpenSourceCard from './cards/OpenSourceCard';
 import { formatNumber, waffle } from './format';
 
 const card = (id) => CARDS.find((c) => c.id === id);
@@ -22,7 +23,7 @@ describe('CARDS', () => {
   test('keeps the planned order', () => {
     expect(CARDS.map((c) => c.id)).toEqual([
       'intro', 'totals', 'heatmap', 'lines', 'hours', 'project',
-      'languages', 'opensource', 'commits', 'history', 'recap',
+      'languages', 'opensource', 'history', 'recap',
     ]);
   });
 
@@ -33,10 +34,6 @@ describe('CARDS', () => {
   test('opensource is not available when openSource is empty', () => {
     expect(card('opensource').isAvailable({ ...fixture, openSource: [] })).toBe(false);
     expect(card('opensource').isAvailable({ ...fixture, openSource: null })).toBe(false);
-  });
-
-  test('commits is not available when commitWords is empty', () => {
-    expect(card('commits').isAvailable({ ...fixture, commitWords: [] })).toBe(false);
   });
 
   test('a missing field removes its card instead of crashing', () => {
@@ -121,5 +118,17 @@ describe('WrappedPage', () => {
   test('without data, says the numbers are not generated yet', () => {
     renderPage('', null);
     expect(screen.getByText(/pas encore/)).toBeInTheDocument();
+  });
+});
+
+describe('OpenSourceCard', () => {
+  test('hides repos with no merged PR', () => {
+    const openSource = [
+      { repo: 'perber/leafwiki', prs: 15, merged: 11, url: '' },
+      { repo: 'a/zero', prs: 1, merged: 0, url: '' },
+    ];
+    render(<OpenSourceCard data={{ ...fixture, openSource }} />);
+    expect(screen.getByText('leafwiki')).toBeInTheDocument();
+    expect(screen.queryByText('zero')).not.toBeInTheDocument();
   });
 });

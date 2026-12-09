@@ -286,39 +286,6 @@
 }
 .wos-name { min-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
 
-/* ── Commit words ── */
-.words { list-style: none; margin-top: calc(36 * var(--px)); }
-.words li {
-  width: fit-content;
-  font-size: calc(var(--fs) * var(--px));
-  font-weight: 900;
-  line-height: 0.98;
-  letter-spacing: -0.055em;
-}
-.words li:nth-child(even) { margin-left: auto; }
-.words-count { margin-left: 0.2em; font-size: 0.28em; letter-spacing: 0; vertical-align: super; }
-.funny {
-  margin: calc(48 * var(--px)) 0 0;
-  padding: calc(48 * var(--px)) calc(52 * var(--px));
-  background: var(--canvas);
-  color: var(--fg);
-  border-radius: calc(36 * var(--px));
-  rotate: -2deg;
-  box-shadow: calc(14 * var(--px)) calc(14 * var(--px)) 0 var(--blue);
-}
-.funny-msg {
-  display: block;
-  font-size: calc(var(--fs) * var(--px));
-  font-weight: 900;
-  line-height: 1;
-  letter-spacing: -0.045em;
-}
-.funny-msg::before { content: '« '; color: var(--yellow); }
-.funny-msg::after { content: ' »'; color: var(--yellow); }
-.funny-meta { display: block; margin-top: calc(24 * var(--px)); font-size: calc(30 * var(--px)); opacity: 0.7; }
-.words-strip { margin-top: auto; }
-.words-strip ol { list-style: none; display: flex; flex-wrap: wrap; gap: calc(10 * var(--px)) calc(34 * var(--px)); margin-top: calc(12 * var(--px)); }
-.words-strip li { font-size: calc(64 * var(--px)); font-weight: 900; letter-spacing: -0.05em; line-height: 1; }
 
 /* ── History ── */
 .history {
@@ -393,7 +360,6 @@
 .wrapped-story[data-step='hours'] { --story-bg: var(--blue); --story-ink: var(--canvas); }
 .wrapped-story[data-step='project'] { --story-bg: var(--orange); --story-ink: var(--canvas); }
 .wrapped-story[data-step='opensource'] { --story-bg: var(--purple); }
-.wrapped-story[data-step='commits'] { --story-bg: var(--yellow); --story-ink: var(--canvas); }
 .wrapped-story[data-step='history'] { --story-bg: var(--pink); --story-ink: var(--canvas); }
 .wrapped-story[data-step='grid'] { overflow-y: auto; background: var(--canvas); color: var(--fg); }
 

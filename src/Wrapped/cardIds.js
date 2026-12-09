@@ -3,7 +3,7 @@
 // place in this list even when an earlier card is skipped: 03-heatmap.png is always the heatmap.
 export const CARD_IDS = [
   'intro', 'totals', 'heatmap', 'lines', 'hours', 'project',
-  'languages', 'opensource', 'commits', 'history', 'recap',
+  'languages', 'opensource', 'history', 'recap',
 ];
 
 export const cardFileName = (id) => `${String(CARD_IDS.indexOf(id) + 1).padStart(2, '0')}-${id}.png`;

@@ -72,7 +72,7 @@ export default function WrappedPage({ data = DATA }) {
   if (!data || cards.length === 0) {
     return (
       <div className="wrapped-missing">
-        <h1>GitHub Wrapped 2026</h1>
+        <h1>Wrapped 2026</h1>
         <p>Les chiffres de 2026 ne sont pas encore générés. Lance <code>npm run wrapped:collect</code>.</p>
       </div>
     );
