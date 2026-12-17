@@ -126,7 +126,7 @@ describe('fetchCommits', () => {
       }
       return { r0: history([commitNode('c', '2026-03-01T10:00:00Z', 1, 1)]) };
     }]]);
-    const out = await fetchCommits(gh, { userId: 'U1', repos: [{ owner: 'perber', name: 'leafwiki' }, { owner: 'perber', name: 'tools' }], year: 2026 });
+    const out = await fetchCommits(gh, { userId: 'U1', repos: [{ owner: 'perber', name: 'leafwiki' }, { owner: 'perber', name: 'tools' }], year: 2026, windows: 1 });
     expect(gh.calls).toHaveLength(2);
     expect(gh.calls[1].query).not.toContain('r1:');
     expect(gh.calls[0].variables).toMatchObject({ author: 'U1', since: '2026-01-01T00:00:00Z', until: '2027-01-01T00:00:00Z', o0: 'perber', n0: 'leafwiki' });
@@ -138,14 +138,35 @@ describe('fetchCommits', () => {
 
   test('stops at maxPages and says the history was capped', async () => {
     const gh = fakeGraphql([['history(', { r0: { languages: { edges: [] }, ...history([commitNode(String(Math.random()), '2026-01-01T10:00:00Z', 1, 0)], 'more') } }]]);
-    const out = await fetchCommits(gh, { userId: 'U1', repos: [{ owner: 'o', name: 'n' }], year: 2026, maxPages: 2 });
+    const out = await fetchCommits(gh, { userId: 'U1', repos: [{ owner: 'o', name: 'n' }], year: 2026, windows: 1, maxPagesPerWindow: 2 });
     expect(gh.calls).toHaveLength(2);
     expect(out.capped).toBe(true);
   });
 
+  test('reads the 12 months in parallel, each with its own window', async () => {
+    const gh = fakeGraphql([['history(', (v) => ({ r0: { languages: { edges: [] }, ...history([commitNode(`m${v.since}`, v.since.replace('00:00:00', '10:00:00'), 1, 0)]) } })]]);
+    const out = await fetchCommits(gh, { userId: 'U1', repos: [{ owner: 'o', name: 'n' }], year: 2026 });
+    const windows = gh.calls.map((c) => [c.variables.since, c.variables.until]).sort();
+    expect(windows).toHaveLength(12);
+    expect(windows[0]).toEqual(['2026-01-01T00:00:00Z', '2026-02-01T00:00:00Z']);
+    expect(windows[11]).toEqual(['2026-12-01T00:00:00Z', '2027-01-01T00:00:00Z']);
+    // languages are asked once, in January's first page
+    expect(gh.calls.filter((c) => c.query.includes('languages(')).length).toBe(1);
+    expect(out.commits).toHaveLength(12);
+  });
+
+  test('keeps only commits authored during the year', async () => {
+    const gh = fakeGraphql([['history(', { r0: { languages: { edges: [] }, ...history([
+      commitNode('old', '2025-12-30T16:00:00Z', 9, 9),
+      commitNode('new', '2026-01-02T16:00:00Z', 1, 1),
+    ]) } }]]);
+    const out = await fetchCommits(gh, { userId: 'U1', repos: [{ owner: 'o', name: 'n' }], year: 2026, windows: 1 });
+    expect(out.commits.map((c) => c.oid)).toEqual(['new']);
+  });
+
   test('skips an empty repository', async () => {
     const gh = fakeGraphql([['history(', { r0: { languages: { edges: [] }, defaultBranchRef: null } }]]);
-    const out = await fetchCommits(gh, { userId: 'U1', repos: [{ owner: 'o', name: 'n' }], year: 2026 });
+    const out = await fetchCommits(gh, { userId: 'U1', repos: [{ owner: 'o', name: 'n' }], year: 2026, windows: 1 });
     expect(out.commits).toEqual([]);
   });
 

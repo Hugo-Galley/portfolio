@@ -1,0 +1,21 @@
+# Wrapped API (see docs/superpowers/specs/2026-12-09-wrapped-any-user-design.md)
+# Not deployed yet. Before `npm run deploy`:
+#   1. npx wrangler kv namespace create CACHE   -> put the id below
+#   2. npx wrangler secret put GITHUB_TOKEN     -> fine-grained token, "Public repositories (read-only)"
+#   3. add the Worker's URL to connect-src in the site's CSP (Cloudflare Transform Rule)
+name = "wrapped-api"
+main = "src/index.mjs"
+compatibility_date = "2026-12-01"
+workers_dev = true
+
+[[kv_namespaces]]
+binding = "CACHE"
+id = "00000000000000000000000000000000" # local placeholder, replaced at deploy
+
+[[ratelimits]]
+name = "LIMITER"
+namespace_id = "1001"
+simple = { limit = 10, period = 60 }
+
+[observability]
+enabled = true

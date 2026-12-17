@@ -30,13 +30,15 @@ function fakeGithub({ user = true, commitRepos = [[repo('perber', 'leafwiki'), 1
     if (query.includes('y2025:')) return { user: { y2025: { contributionCalendar: { totalContributions: 3 } }, y2026: { contributionCalendar: { totalContributions: 17 } } } };
     if (query.includes('search(')) return { search: { pageInfo: { hasNextPage: false }, nodes: [] } };
     if (query.includes('history(')) {
-      const page = (nodes) => ({ defaultBranchRef: { target: { history: { pageInfo: { hasNextPage: more, endCursor: more ? 'x' : null }, nodes } } } });
+      // like GitHub: a window only holds the commits of its own period
+      const inWindow = (n) => n.authoredDate >= v.since && n.authoredDate < v.until;
+      const page = (nodes) => ({ defaultBranchRef: { target: { history: { pageInfo: { hasNextPage: more, endCursor: more ? 'x' : null }, nodes: nodes.filter(inWindow) } } } });
       return {
         r0: { languages: { edges: [{ size: 3, node: { name: 'Go' } }, { size: 1, node: { name: 'CSS' } }] }, ...page([
-          node(`a${calls.length}`, '2026-03-01T22:30:00Z', 30, 10, 'feat: snapshot'),
-          node(`b${calls.length}`, '2026-01-05T08:00:00Z', 10, 0, 'init'),
+          node('a', '2026-03-01T22:30:00Z', 30, 10, 'feat: snapshot'),
+          node('b', '2026-01-05T08:00:00Z', 10, 0, 'init'),
         ]) },
-        r1: { languages: { edges: [{ size: 1, node: { name: 'Shell' } }] }, ...page([node(`c${calls.length}`, '2026-06-01T12:00:00Z', 5, 5, 'fix: tools')]) },
+        r1: { languages: { edges: [{ size: 1, node: { name: 'Shell' } }] }, ...page([node('c', '2026-06-01T12:00:00Z', 5, 5, 'fix: tools')]) },
       };
     }
     throw new Error(`unexpected ${query.slice(0, 40)}`);
@@ -75,7 +77,7 @@ describe('buildWrapped', () => {
   });
 
   test('says when a repository history was capped', async () => {
-    const d = await buildWrapped(fakeGithub({ more: true }), 'perber', 2026, { maxPages: 2 });
+    const d = await buildWrapped(fakeGithub({ more: true }), 'perber', 2026, { maxPagesPerWindow: 2 });
     expect(d.lines.capped).toBe(true);
   });
 

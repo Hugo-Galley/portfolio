@@ -10,13 +10,13 @@ const MAX_PR_PAGES = 3;
 const shortName = (full) => full.split('/').pop();
 const pick = (c) => (c ? { date: c.date, message: c.message, repo: shortName(c.repo) } : null);
 
-export async function buildWrapped(graphql, login, year = 2026, { maxPages = 20 } = {}) {
+export async function buildWrapped(graphql, login, year = 2026, { maxPagesPerWindow = 2 } = {}) {
   const gh = await fetchYear(graphql, login, year, { publicOnly: true, maxPrPages: MAX_PR_PAGES });
   if (!gh) return null;
 
   const top = gh.repos.filter((r) => r.commits > 0).slice(0, TOP_REPOS);
   const { commits, languages, capped } = await fetchCommits(graphql, {
-    userId: gh.userId, repos: top.map((r) => ({ owner: r.owner, name: r.name })), year, maxPages,
+    userId: gh.userId, repos: top.map((r) => ({ owner: r.owner, name: r.name })), year, maxPagesPerWindow,
   });
   commits.sort((a, b) => a.date.localeCompare(b.date));
 

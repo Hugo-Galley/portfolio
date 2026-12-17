@@ -14,7 +14,7 @@
 - Le nom est « Wrapped », jamais « GitHub Wrapped ».
 - Que de vrais chiffres. Une carte sans donnée disparaît (`isAvailable`).
 - Seulement les repos publics : filtre `isPrivate` dans le Worker et token fine-grained public.
-- Lignes et langages : les 5 repos publics avec le plus de commits en 2026, au plus 2 000 commits par repo. Au-delà, `lines.capped: true` et la mention « sur tes 2 000 derniers commits par repo ».
+- Lignes et langages : les 5 repos publics avec le plus de commits en 2026, au plus 200 commits par mois et par repo (12 mois lus en parallèle). Au-delà, `lines.capped: true` et la mention « sur 200 commits max par mois et par repo ».
 - Le Worker renvoie les dates en UTC (`commitDates`). Le navigateur calcule `hours`, `weekdays` et `persona` dans le fuseau choisi.
 - `/wrapped` (données de Hugo, PNG/PDF pré-générés) ne change pas de comportement.
 - La carte « commits » a été retirée par Hugo le 2026-12-09 : pas de `commitWords` côté Worker.

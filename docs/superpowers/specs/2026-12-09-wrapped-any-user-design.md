@@ -34,7 +34,7 @@ Le schéma JSON reste celui de la Task 2. Seules deux clés sont ajoutées, et e
 | `streak`, `bestDay` | `stats.mjs` à partir du calendrier |
 | `openSource` | La même recherche de PR que `github.mjs` |
 | `projectOfYear` | Le repo public qui a le plus de commits |
-| `lines` | Somme des `additions`/`deletions` de l'historique GraphQL de la branche par défaut, sur les **5 repos publics** qui ont le plus de commits de l'utilisateur en 2026. Seuls ses commits comptent (`author: {id}`), sans les merges (`parents.totalCount > 1`). `lines.repos` liste ces 5 repos. *(décidé)* |
+| `lines` | Somme des `additions`/`deletions` de l'historique GraphQL de la branche par défaut (commits dont la date d'auteur est en 2026), sur les **5 repos publics** qui ont le plus de commits de l'utilisateur en 2026. Seuls ses commits comptent (`author: {id}`), sans les merges (`parents.totalCount > 1`). `lines.repos` liste ces 5 repos. *(décidé)* |
 | `languages` | Pour chacun des 5 repos, ses langages (taille en octets, via `languages`) pondérés par les lignes que l'utilisateur y a touchées. On garde ensuite la même forme `{name, lines, share}`. *(décidé : « au volume par repo »)* |
 | `commitWords`, `firstCommit`, `lastCommit` | `topWords` de `stats.mjs` sur les messages des commits de ces 5 repos |
 | `funniestCommit` | `null`, car il n'y a aucun choix manuel |
@@ -55,12 +55,12 @@ Le schéma JSON reste celui de la Task 2. Seules deux clés sont ajoutées, et e
 - **Cache** : KV, clé `2026:<login en minuscules>`, durée de 24 h. Une réponse en cache ne compte pas dans la limite.
 - **Limite de requêtes** : binding Rate Limiting de Cloudflare, par IP, sur les requêtes qui ne sont pas en cache. Au-delà, le Worker renvoie un `429` avec un message lisible.
 - **Erreurs** : pseudo inconnu → `404`. Aucune contribution publique en 2026 → `200`, avec un JSON où seules l'intro et l'historique peuvent s'afficher. Si la page n'a aucune carte à montrer, elle affiche un message. Panne ou quota GitHub → `502`/`503`.
-- **Budget d'appels** : une requête du Worker fait au plus ~25 appels GitHub, ce qui tient dans la limite de 50 sous-requêtes du plan gratuit de Workers. Le détail :
+- **Budget d'appels** : une requête du Worker fait au plus 29 appels GitHub, ce qui tient dans la limite de 50 sous-requêtes du plan gratuit de Workers. Le détail :
   - 1 requête pour l'année ;
   - 1 requête à alias pour tout l'historique (une année par alias) ;
   - au plus 3 pages pour la recherche de PR (300 PR) ;
-  - les commits des 5 repos, récupérés ensemble dans une requête à alias par page de 100 (langages inclus dans la première page), avec au plus **20 pages, soit 2 000 commits par repo**.
-- **Plafond atteint** : si un repo dépasse ce plafond, la réponse le signale avec `lines.capped: true`, et les cartes lignes, langages et mots de commit restent affichées avec la mention « sur tes 2 000 derniers commits par repo ». *(décidé par Hugo)*
+  - les commits des 5 repos : l'année est découpée en 12 mois lus en parallèle ; chaque mois lit les 5 repos ensemble, dans une requête à alias par page de 100, avec au plus **2 pages, soit 200 commits par mois et par repo** (les langages sont dans la première page de janvier). perber est servi en ~5 s au lieu de ~37 s en lisant tout à la suite. *(mon choix, après mesure)*
+- **Plafond atteint** : si un repo dépasse ce plafond, la réponse le signale avec `lines.capped: true`, et les cartes lignes, langages et mots de commit restent affichées avec la mention « sur 200 commits max par mois et par repo ». *(décidé par Hugo)*
 - **Code partagé** : `stats.mjs` et les requêtes GraphQL viennent de `scripts/wrapped/`. `github.mjs` est découpé : les requêtes et la transformation, pures, d'un côté, et le transport `gh` CLI ou `fetch` de l'autre. `collect.mjs` continue de produire exactement le même JSON pour Hugo.
 - **Tests** : Vitest, avec un faux `fetch` GitHub (réponses enregistrées) et un faux KV. Ils couvrent la validation du login, le cache, le 404, le filtre des repos privés, le calcul des lignes et des langages, et le 429.
 - **En local** : `wrangler dev`, avec le token dans `.dev.vars` (ignoré par git).

@@ -92,7 +92,11 @@ export async function fetchYear(graphql, login, year, { fromYear, publicOnly = f
 
   const since = Number(user.createdAt.slice(0, 4));
   const start = Math.min(year, Math.max(fromYear ?? since, since));
-  const past = await graphql(historyQuery(start, year), { login });
+  // the past years and the PR search do not depend on each other
+  const [past, openSource] = await Promise.all([
+    graphql(historyQuery(start, year), { login }),
+    fetchOpenSource(graphql, login, year, maxPrPages),
+  ]);
   const history = [];
   for (let y = start; y <= year; y += 1) {
     history.push({ year: y, contributions: past.user[`y${y}`].contributionCalendar.totalContributions });
@@ -112,7 +116,7 @@ export async function fetchYear(graphql, login, year, { fromYear, publicOnly = f
     },
     calendar,
     repos: [...repos.values()].sort((a, b) => b.commits - a.commits || b.prs - a.prs),
-    openSource: await fetchOpenSource(graphql, login, year, maxPrPages),
+    openSource,
     history,
   };
 }
@@ -138,39 +142,58 @@ function commitsQuery(pending, firstPage) {
   return `query(${vars.join(', ')}) {\n  ${parts.join('\n  ')}\n}`;
 }
 
-/**
- * The user's own commits of `year` on the default branch of each repo (merges left out),
- * 100 per page, all repos in one request per page, at most `maxPages` pages per repo.
- * `repo` and the languages map are keyed `owner/name`.
- */
-export async function fetchCommits(graphql, { userId, repos, year, maxPages = 20 }) {
-  const commits = [];
+const iso = (y, m) => new Date(Date.UTC(y, m, 1)).toISOString().replace('.000Z', 'Z');
+
+// One window: every repo in one aliased request per page of 100, at most `maxPages` pages.
+async function readWindow(graphql, { userId, repos, since, until, withLanguages, maxPages }) {
+  const nodes = [];
   const languages = new Map();
-  const seen = new Set();
   let pending = repos.map((r, i) => ({ ...r, i, cursor: null }));
   let page = 0;
   while (pending.length > 0 && page < maxPages) {
-    const variables = { since: `${year}-01-01T00:00:00Z`, until: `${year + 1}-01-01T00:00:00Z`, author: userId };
+    const variables = { since, until, author: userId };
     for (const p of pending) Object.assign(variables, { [`o${p.i}`]: p.owner, [`n${p.i}`]: p.name, [`c${p.i}`]: p.cursor });
-    const data = await graphql(commitsQuery(pending, page === 0), variables);
+    const data = await graphql(commitsQuery(pending, withLanguages && page === 0), variables);
     const next = [];
     for (const p of pending) {
       const r = data[`r${p.i}`];
       if (!r) continue;
-      if (page === 0) languages.set(`${p.owner}/${p.name}`, (r.languages?.edges ?? []).map((e) => ({ name: e.node.name, size: e.size })));
+      const key = `${p.owner}/${p.name}`;
+      if (withLanguages && page === 0) languages.set(key, (r.languages?.edges ?? []).map((e) => ({ name: e.node.name, size: e.size })));
       const h = r.defaultBranchRef?.target?.history;
       if (!h) continue;
-      for (const n of h.nodes) {
-        if (n.parents.totalCount > 1 || seen.has(n.oid)) continue;
-        seen.add(n.oid);
-        commits.push({ oid: n.oid, repo: `${p.owner}/${p.name}`, date: n.authoredDate, additions: n.additions, deletions: n.deletions, message: n.messageHeadline });
-      }
+      for (const n of h.nodes) nodes.push({ ...n, repo: key });
       if (h.pageInfo.hasNextPage) next.push({ ...p, cursor: h.pageInfo.endCursor });
     }
     pending = next;
     page += 1;
   }
-  return { commits, languages, capped: pending.length > 0 };
+  return { nodes, languages, capped: pending.length > 0 };
+}
+
+/**
+ * The user's own commits authored in `year` on the default branch of each repo (merges left out).
+ * The year is cut into `windows` periods read in parallel (GitHub filters history by commit date,
+ * so each period is a short chain of pages); each period reads at most `maxPagesPerWindow` pages
+ * of 100 commits per repo. `repo` and the languages map are keyed `owner/name`.
+ */
+export async function fetchCommits(graphql, { userId, repos, year, windows = 12, maxPagesPerWindow = 2 }) {
+  if (repos.length === 0) return { commits: [], languages: new Map(), capped: false };
+  const months = 12 / windows;
+  const results = await Promise.all(Array.from({ length: windows }, (_, w) => readWindow(graphql, {
+    userId, repos, withLanguages: w === 0, maxPages: maxPagesPerWindow,
+    since: iso(year, w * months), until: iso(year, (w + 1) * months),
+  })));
+  const seen = new Set();
+  const commits = [];
+  for (const { nodes } of results) {
+    for (const n of nodes) {
+      if (n.parents.totalCount > 1 || seen.has(n.oid) || !n.authoredDate.startsWith(String(year))) continue;
+      seen.add(n.oid);
+      commits.push({ oid: n.oid, repo: n.repo, date: n.authoredDate, additions: n.additions, deletions: n.deletions, message: n.messageHeadline });
+    }
+  }
+  return { commits, languages: results[0].languages, capped: results.some((r) => r.capped) };
 }
 
 // Each repo's lines spread over its languages by their size in bytes.
