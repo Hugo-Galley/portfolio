@@ -3,6 +3,8 @@
 #   1. npx wrangler kv namespace create CACHE   -> put the id below
 #   2. npx wrangler secret put GITHUB_TOKEN     -> fine-grained token, "Public repositories (read-only)"
 #   3. add the Worker's URL to connect-src in the site's CSP (Cloudflare Transform Rule)
+#   4. put the Worker's URL in the site's .env.production: VITE_WRAPPED_API=https://<worker url>
+#      Without it the production /wrapped/<login> can never load: deploy the Worker before the site.
 name = "wrapped-api"
 main = "src/index.mjs"
 compatibility_date = "2026-12-01"
