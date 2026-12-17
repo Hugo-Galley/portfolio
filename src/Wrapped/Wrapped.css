@@ -806,7 +806,10 @@ button.ws-download:disabled { cursor: progress; opacity: 0.6; }
 
 .ws-share-networks { list-style: none; display: grid; grid-template-columns: repeat(3, 1fr); gap: 8px; }
 .ws-share-net {
-  display: block;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 8px;
   padding: 12px 8px;
   border-radius: 12px;
   text-align: center;

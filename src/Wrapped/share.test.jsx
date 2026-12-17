@@ -43,12 +43,15 @@ describe('ShareSheet', () => {
     expect(await screen.findByText('Lien copié')).toBeInTheDocument();
   });
 
-  test('offers LinkedIn, X and WhatsApp in a new tab', () => {
+  test('offers LinkedIn, X and WhatsApp in a new tab, each with its logo', () => {
     open();
     for (const name of ['LinkedIn', 'X', 'WhatsApp']) {
       const link = screen.getByRole('link', { name });
       expect(link).toHaveAttribute('target', '_blank');
       expect(link.getAttribute('rel')).toContain('noopener');
+      const logo = link.querySelector('svg path');
+      expect(logo).not.toBeNull();
+      expect(logo.getAttribute('d').length).toBeGreaterThan(100);
     }
   });
 
