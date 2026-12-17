@@ -37,9 +37,9 @@ function funnyCandidates(commits) {
   return [...loud, ...short].slice(0, 15);
 }
 
-function main() {
+async function main() {
   console.log('GitHub…');
-  const gh = fetchGithub(YEAR);
+  const gh = await fetchGithub(YEAR);
 
   console.log(`git log dans ${DEV}…`);
   const all = [];
@@ -94,4 +94,4 @@ function main() {
   }
 }
 
-main();
+await main();
