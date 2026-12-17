@@ -23,7 +23,8 @@ describe('share helpers', () => {
   test('network links carry the address, encoded', () => {
     const links = networkLinks('https://galleyhugo.com/wrapped/perber', 'Le Wrapped & co');
     const href = (id) => links.find((l) => l.id === id).href;
-    expect(href('linkedin')).toBe('https://www.linkedin.com/sharing/share-offsite/?url=https%3A%2F%2Fgalleyhugo.com%2Fwrapped%2Fperber');
+    // LinkedIn opens its post editor with the text and the link already written
+    expect(href('linkedin')).toBe('https://www.linkedin.com/feed/?shareActive=true&text=Le%20Wrapped%20%26%20co%20https%3A%2F%2Fgalleyhugo.com%2Fwrapped%2Fperber');
     expect(href('x')).toBe('https://x.com/intent/post?text=Le%20Wrapped%20%26%20co&url=https%3A%2F%2Fgalleyhugo.com%2Fwrapped%2Fperber');
     expect(href('whatsapp')).toBe('https://wa.me/?text=Le%20Wrapped%20%26%20co%20https%3A%2F%2Fgalleyhugo.com%2Fwrapped%2Fperber');
   });

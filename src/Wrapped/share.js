@@ -17,7 +17,9 @@ export function shareText(data) {
 const enc = encodeURIComponent;
 export function networkLinks(url, text) {
   return [
-    { id: 'linkedin', label: 'LinkedIn', href: `https://www.linkedin.com/sharing/share-offsite/?url=${enc(url)}` },
+    // share-offsite only attaches a preview of the link and drops any text: this opens the post
+    // editor with the sentence and the link written in it
+    { id: 'linkedin', label: 'LinkedIn', href: `https://www.linkedin.com/feed/?shareActive=true&text=${enc(`${text} ${url}`)}` },
     // X is known by its logo alone
     { id: 'x', label: 'X', logoOnly: true, href: `https://x.com/intent/post?text=${enc(text)}&url=${enc(url)}` },
     { id: 'whatsapp', label: 'WhatsApp', href: `https://wa.me/?text=${enc(`${text} ${url}`)}` },
