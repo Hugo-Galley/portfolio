@@ -8,11 +8,12 @@
 name = "wrapped-api"
 main = "src/index.mjs"
 compatibility_date = "2026-12-01"
-workers_dev = true
+workers_dev = false
+routes = [{ pattern = "wrapped-api.galleyhugo.com", custom_domain = true }]
 
 [[kv_namespaces]]
 binding = "CACHE"
-id = "00000000000000000000000000000000" # local placeholder, replaced at deploy
+id = "e3f56aa8603f40b39d76166b2be80adf"
 
 [[ratelimits]]
 name = "LIMITER"
