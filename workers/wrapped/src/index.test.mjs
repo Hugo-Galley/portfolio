@@ -1,5 +1,6 @@
 // @vitest-environment node
 import { createHandler, makeGraphql } from './index.mjs';
+import { isOrganization } from '../../../scripts/wrapped/build-public.mjs';
 
 function fakeKv(initial = {}) {
   const store = new Map(Object.entries(initial));
@@ -12,9 +13,9 @@ function fakeKv(initial = {}) {
 }
 const fakeLimiter = (success = true) => ({ keys: [], async limit({ key }) { this.keys.push(key); return { success }; } });
 
-function setup({ build = async (_gh, login) => ({ user: { login }, year: 2026 }), kv = fakeKv(), limiter = fakeLimiter() } = {}) {
+function setup({ build = async (_gh, login) => ({ user: { login }, year: 2026 }), org = async () => false, kv = fakeKv(), limiter = fakeLimiter() } = {}) {
   const calls = [];
-  const handler = createHandler({ build: async (...args) => { calls.push(args[1]); return build(...args); } });
+  const handler = createHandler({ build: async (...args) => { calls.push(args[1]); return build(...args); }, isOrg: org });
   const env = { CACHE: kv, LIMITER: limiter, GITHUB_TOKEN: 't' };
   const get = (path, headers = {}) => handler.fetch(new Request(`https://api.example${path}`, { headers: { Origin: 'http://localhost:3000', 'CF-Connecting-IP': '1.2.3.4', ...headers } }), env, { waitUntil() {} });
   return { get, calls, kv, limiter };
@@ -62,6 +63,19 @@ describe('Worker', () => {
     expect(kv.puts[0].opts).toEqual({ expirationTtl: 3600 });
   });
 
+  test('an organisation is a 404 with its own message, cached for 1 h', async () => {
+    const { get, kv } = setup({ build: async () => null, org: async () => true });
+    const res = await get('/v1/wrapped/vercel');
+    expect(res.status).toBe(404);
+    const body = await res.json();
+    expect(body.error).toBe('organization');
+    expect(body.message).toMatch(/organisation/);
+    expect(kv.puts[0].opts).toEqual({ expirationTtl: 3600 });
+    // and from the cache
+    const again = await get('/v1/wrapped/VERCEL');
+    expect((await again.json()).error).toBe('organization');
+  });
+
   test('past the limit, an uncached login gets a 429', async () => {
     const limiter = fakeLimiter(false);
     const { get, calls } = setup({ limiter });
@@ -99,6 +113,13 @@ describe('Worker', () => {
     const { get } = setup();
     expect((await get('/')).status).toBe(404);
     expect((await get('/v1/wrapped/a/b')).status).toBe(404);
+  });
+});
+
+describe('isOrganization', () => {
+  test('asks GitHub for an organisation with that login', async () => {
+    expect(await isOrganization(async () => ({ organization: { login: 'vercel' } }), 'vercel')).toBe(true);
+    expect(await isOrganization(async () => ({ organization: null }), 'ghost')).toBe(false);
   });
 });
 

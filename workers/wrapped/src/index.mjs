@@ -1,6 +1,6 @@
 // Wrapped API: GET /v1/wrapped/:login -> the Wrapped JSON of a public GitHub user.
 // Cached 24 h in KV (1 h for an unknown login); uncached requests are rate limited per IP.
-import { buildWrapped } from '../../../scripts/wrapped/build-public.mjs';
+import { buildWrapped, isOrganization } from '../../../scripts/wrapped/build-public.mjs';
 import { isValidLogin } from '../../../scripts/wrapped/login.mjs';
 
 const YEAR = 2026;
@@ -12,6 +12,7 @@ const ROUTE = /^\/v1\/wrapped\/([^/]+)\/?$/;
 const MESSAGES = {
   bad_login: "Ce pseudo GitHub n'est pas valide.",
   not_found: "Ce pseudo GitHub n'existe pas.",
+  organization: "C'est le compte d'une organisation : le Wrapped se fait avec un compte personnel.",
   rate_limited: 'Trop de demandes, réessaie dans une minute.',
   github_error: "GitHub ne répond pas pour l'instant, réessaie plus tard.",
 };
@@ -45,7 +46,7 @@ function respond(status, body, origin, extra = {}) {
 }
 const error = (status, code, origin) => respond(status, { error: code, message: MESSAGES[code] }, origin);
 
-export function createHandler({ build = buildWrapped, fetchImpl } = {}) {
+export function createHandler({ build = buildWrapped, isOrg = isOrganization, fetchImpl } = {}) {
   return {
     async fetch(request, env) {
       const origin = request.headers.get('Origin');
@@ -60,16 +61,19 @@ export function createHandler({ build = buildWrapped, fetchImpl } = {}) {
       const key = `${YEAR}:${login.toLowerCase()}`;
       const cached = await env.CACHE.get(key);
       if (cached) {
-        const { status, body } = JSON.parse(cached);
-        return status === 200 ? respond(200, body, origin, { 'Cache-Control': 'public, max-age=3600' }) : error(status, 'not_found', origin);
+        const { status, body, code } = JSON.parse(cached);
+        return status === 200 ? respond(200, body, origin, { 'Cache-Control': 'public, max-age=3600' }) : error(status, code ?? 'not_found', origin);
       }
 
       const { success } = await env.LIMITER.limit({ key: request.headers.get('CF-Connecting-IP') ?? 'unknown' });
       if (!success) return error(429, 'rate_limited', origin);
 
       let data;
+      let code = 'not_found';
       try {
-        data = await build(makeGraphql(env.GITHUB_TOKEN, fetchImpl ?? fetch), login, YEAR);
+        const graphql = makeGraphql(env.GITHUB_TOKEN, fetchImpl ?? fetch);
+        data = await build(graphql, login, YEAR);
+        if (!data && (await isOrg(graphql, login))) code = 'organization';
       } catch (e) {
         // the login is not logged: the Wrapped keeps no trace of who was looked up
         // (a valid login is only letters, digits and hyphens: safe in a RegExp)
@@ -77,8 +81,8 @@ export function createHandler({ build = buildWrapped, fetchImpl } = {}) {
         return error(502, 'github_error', origin);
       }
       if (!data) {
-        await env.CACHE.put(key, JSON.stringify({ status: 404 }), { expirationTtl: HOUR });
-        return error(404, 'not_found', origin);
+        await env.CACHE.put(key, JSON.stringify({ status: 404, code }), { expirationTtl: HOUR });
+        return error(404, code, origin);
       }
       await env.CACHE.put(key, JSON.stringify({ status: 200, body: data }), { expirationTtl: DAY });
       return respond(200, data, origin, { 'Cache-Control': 'public, max-age=3600' });

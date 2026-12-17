@@ -83,6 +83,29 @@ describe('VisitorPage', () => {
     expect(trackEvent).not.toHaveBeenCalled();
   });
 
+  test('an invalid login is refused in the browser, without asking the Worker', async () => {
+    const { fetchImpl } = renderAt('/wrapped/not--valid');
+    expect(await screen.findByText(/pas un pseudo GitHub valide/)).toBeInTheDocument();
+    expect(fetchImpl).not.toHaveBeenCalled();
+  });
+
+  test('a Worker that never answers ends on a message, not an endless loading screen', async () => {
+    const hanging = vi.fn((url, { signal }) => new Promise((_, reject) => {
+      signal.addEventListener('abort', () => reject(new DOMException('aborted', 'AbortError')));
+    }));
+    render(
+      <MemoryRouter initialEntries={['/wrapped/perber']}>
+        <Routes><Route path="/wrapped/:login" element={<VisitorPage api="http://api.test" fetchImpl={hanging} timeoutMs={50} />} /></Routes>
+      </MemoryRouter>
+    );
+    expect(await screen.findByText(/trop de temps/)).toBeInTheDocument();
+  });
+
+  test('an organisation gets its own message', async () => {
+    renderAt('/wrapped/vercel', reply(404, { error: 'organization', message: "C'est le compte d'une organisation : le Wrapped se fait avec un compte personnel." }));
+    expect(await screen.findByText(/compte d'une organisation/)).toBeInTheDocument();
+  });
+
   test('an unknown login says so', async () => {
     renderAt('/wrapped/ghost', reply(404, { error: 'not_found', message: "Ce pseudo GitHub n'existe pas." }));
     expect(await screen.findByText(/n'existe pas/)).toBeInTheDocument();

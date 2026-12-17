@@ -7,10 +7,14 @@ import RecapGrid from './RecapGrid';
 import YourTurn from './YourTurn';
 import WrappedPage from './WrappedPage';
 import { browserTimeZone, timeZones, withHours } from './timezone';
+import { isValidLogin } from '../../scripts/wrapped/login.mjs';
 import './Wrapped.css';
 
 const API = import.meta.env.VITE_WRAPPED_API ?? '';
 const FALLBACK_ERROR = "Impossible de joindre le serveur du Wrapped, réessaie dans un instant.";
+const TIMEOUT_ERROR = 'GitHub met trop de temps à répondre, réessaie dans un instant.';
+// a first build takes a few seconds (cached afterwards); past this, the page stops waiting
+const TIMEOUT_MS = 30000;
 
 function TimeZonePicker({ value, onChange }) {
   const zones = useMemo(() => timeZones(value), [value]);
@@ -39,31 +43,36 @@ function Message({ login, children }) {
 const defaultFetch = (...args) => globalThis.fetch(...args);
 
 // /wrapped/Hugo-Galley is Hugo's full Wrapped (`owner`), from the numbers of his own machine.
-export default function VisitorPage({ api = API, fetchImpl = defaultFetch, owner = <WrappedPage /> }) {
+export default function VisitorPage({ api = API, fetchImpl = defaultFetch, owner = <WrappedPage />, timeoutMs = TIMEOUT_MS }) {
   const { login } = useParams();
   const isOwner = login.toLowerCase() === OWNER_LOGIN.toLowerCase();
+  const valid = isValidLogin(login);
   const [state, setState] = useState({ status: 'loading' });
   const [timeZone, setTimeZone] = useState(browserTimeZone);
 
   useEffect(() => {
-    if (isOwner) return undefined;
+    if (isOwner || !valid) return undefined;
     let alive = true;
+    const controller = new AbortController();
+    const timer = setTimeout(() => controller.abort(), timeoutMs);
     setState({ status: 'loading' });
-    fetchImpl(`${api}/v1/wrapped/${encodeURIComponent(login)}`, { headers: { Accept: 'application/json' } })
+    fetchImpl(`${api}/v1/wrapped/${encodeURIComponent(login)}`, { headers: { Accept: 'application/json' }, signal: controller.signal })
       .then(async (res) => {
         const body = await res.json().catch(() => ({}));
         if (!alive) return;
         if (res.ok) setState({ status: 'ready', raw: body });
         else setState({ status: 'error', message: body.message || FALLBACK_ERROR });
       })
-      .catch(() => alive && setState({ status: 'error', message: FALLBACK_ERROR }));
-    return () => { alive = false; };
-  }, [api, fetchImpl, login, isOwner]);
+      .catch((e) => alive && setState({ status: 'error', message: e?.name === 'AbortError' ? TIMEOUT_ERROR : FALLBACK_ERROR }))
+      .finally(() => clearTimeout(timer));
+    return () => { alive = false; clearTimeout(timer); controller.abort(); };
+  }, [api, fetchImpl, login, isOwner, valid, timeoutMs]);
 
   const data = useMemo(() => (state.raw ? withHours(state.raw, timeZone) : null), [state.raw, timeZone]);
   const cards = useMemo(() => (data ? CARDS.filter((c) => c.isAvailable(data)) : []), [data]);
 
   if (isOwner) return owner;
+  if (!valid) return <Message login={login}><p>{`« ${login} » n'est pas un pseudo GitHub valide.`}</p></Message>;
   if (state.status === 'loading') {
     return (
       <div className="wrapped-missing wrapped-loading" aria-busy="true">

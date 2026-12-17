@@ -59,3 +59,9 @@ export async function buildWrapped(graphql, login, year = 2026, { maxPagesPerWin
     lastCommit: pick(commits[commits.length - 1]),
   };
 }
+
+// GitHub answers user: null for an organisation login too: tell it apart from an unknown one.
+export async function isOrganization(graphql, login) {
+  const data = await graphql('query($login: String!) { organization(login: $login) { login } }', { login });
+  return Boolean(data?.organization);
+}

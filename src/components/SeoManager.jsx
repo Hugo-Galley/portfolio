@@ -112,22 +112,17 @@ const SEO_TRANSLATIONS = {
   },
 };
 
-export default function SeoManager() {
-  const location = useLocation();
-  const { language } = useLanguage();
+// GitHub logins ignore case: /wrapped/HUGO-galley is Hugo's page, with its own title and canonical URL.
+const OWNER_PATH = '/wrapped/Hugo-Galley';
+const canonicalLookup = (path) => (path.toLowerCase() === OWNER_PATH.toLowerCase() ? OWNER_PATH : path);
 
-  // Normalize path: strip trailing slash for translations lookup (except root '/')
-  const rawPath = location.pathname;
-  const normalizedPath = rawPath === '/' ? '/' : rawPath.replace(/\/+$/, '');
-  const lookupPath = normalizedPath === '/index.html' ? '/' : normalizedPath;
-
-  // Canonical URLs on GitHub Pages should have a trailing slash for directories to avoid 301 redirects
-  const canonicalPath = lookupPath === '/' ? '/' : `${lookupPath}/`;
-
+// Title, description and indexing of a path (without trailing slash).
+export function seoFor(path, language) {
+  const lookupPath = canonicalLookup(path);
   const translations = SEO_TRANSLATIONS[language] || SEO_TRANSLATIONS['en'];
   // a visitor's Wrapped (/wrapped/<login>): its own title, never indexed
   const visitor = /^\/wrapped\/([^/]+)$/.exec(lookupPath);
-  const seo = translations[lookupPath] || (visitor && {
+  return translations[lookupPath] || (visitor && {
     title: `Wrapped 2026 de @${visitor[1]} - Hugo Galley`,
     description: language === 'fr'
       ? `L'année 2026 de @${visitor[1]} sur GitHub, en vrais chiffres publics.`
@@ -138,6 +133,21 @@ export default function SeoManager() {
     description: language === 'fr' ? 'La page demandée est introuvable.' : 'The requested page could not be found.',
     noIndex: true,
   };
+}
+
+export default function SeoManager() {
+  const location = useLocation();
+  const { language } = useLanguage();
+
+  // Normalize path: strip trailing slash for translations lookup (except root '/')
+  const rawPath = location.pathname;
+  const normalizedPath = rawPath === '/' ? '/' : rawPath.replace(/\/+$/, '');
+  const lookupPath = canonicalLookup(normalizedPath === '/index.html' ? '/' : normalizedPath);
+
+  // Canonical URLs on GitHub Pages should have a trailing slash for directories to avoid 301 redirects
+  const canonicalPath = lookupPath === '/' ? '/' : `${lookupPath}/`;
+
+  const seo = seoFor(lookupPath, language);
 
   const absoluteUrl = `${SITE_URL}${canonicalPath}`;
   const frUrl = `${SITE_URL}${canonicalPath}?lang=fr`;
