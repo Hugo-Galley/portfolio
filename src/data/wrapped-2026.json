@@ -1,6 +1,6 @@
 {
   "year": 2026,
-  "generatedAt": "2026-12-09T20:45:58.459Z",
+  "generatedAt": "2026-12-17T22:32:47.861Z",
   "user": {
     "login": "Hugo-Galley",
     "name": "Hugo Galley",
@@ -8,12 +8,12 @@
     "avatarUrl": "https://avatars.githubusercontent.com/u/99678890?u=a9aa77ec6f15a8674f0b3580f036daef889131d2&v=4"
   },
   "totals": {
-    "contributions": 1195,
-    "commits": 873,
-    "prs": 262,
+    "contributions": 1230,
+    "commits": 906,
+    "prs": 264,
     "issues": 5,
     "privateContributions": 47,
-    "activeDays": 128,
+    "activeDays": 130,
     "reposContributed": 11
   },
   "calendar": [
@@ -1387,7 +1387,7 @@
     },
     {
       "date": "2026-12-09",
-      "count": 9
+      "count": 22
     },
     {
       "date": "2026-12-10",
@@ -1407,7 +1407,7 @@
     },
     {
       "date": "2026-12-14",
-      "count": 0
+      "count": 1
     },
     {
       "date": "2026-12-15",
@@ -1419,7 +1419,7 @@
     },
     {
       "date": "2026-12-17",
-      "count": 0
+      "count": 21
     },
     {
       "date": "2026-12-18",
@@ -1488,8 +1488,8 @@
     "count": 60
   },
   "lines": {
-    "added": 271598,
-    "deleted": 98656,
+    "added": 282078,
+    "deleted": 99135,
     "repos": [
       "portfolio",
       "leafwiki",
@@ -1509,7 +1509,7 @@
     1,
     0,
     25,
-    37,
+    38,
     26,
     14,
     29,
@@ -1520,15 +1520,15 @@
     57,
     59,
     13,
-    81,
-    160,
-    62
+    85,
+    173,
+    68
   ],
   "weekdays": [
-    93,
+    94,
     64,
-    136,
-    185,
+    144,
+    200,
     102,
     107,
     56
@@ -1536,33 +1536,33 @@
   "persona": {
     "id": "night-owl",
     "label": "Oiseau de nuit",
-    "detail": "35 % de tes commits entre 22h et 5h"
+    "detail": "37 % de tes commits entre 22h et 5h"
   },
   "languages": [
     {
       "name": "Python",
-      "lines": 150445,
-      "share": 43.7
+      "lines": 151411,
+      "share": 43
     },
     {
       "name": "TypeScript",
-      "lines": 137226,
-      "share": 39.8
+      "lines": 137596,
+      "share": 39.1
     },
     {
       "name": "Markdown",
-      "lines": 27640,
+      "lines": 28154,
       "share": 8
     },
     {
       "name": "JavaScript",
-      "lines": 14949,
-      "share": 4.3
+      "lines": 19491,
+      "share": 5.5
     },
     {
       "name": "CSS",
-      "lines": 10781,
-      "share": 3.1
+      "lines": 11705,
+      "share": 3.3
     },
     {
       "name": "HTML",
@@ -1582,8 +1582,8 @@
   ],
   "projectOfYear": {
     "name": "Numera",
-    "commits": 613,
-    "prs": 231,
+    "commits": 614,
+    "prs": 232,
     "url": "https://github.com/Hugo-Galley/Numera",
     "description": "Self-hosted personal finance app — budget tracking, investments, multi-currency, encrypted backups. Built with React, FastAPI & SQLite."
   },
@@ -1591,14 +1591,14 @@
     {
       "name": "Numera",
       "owner": "Hugo-Galley",
-      "commits": 613,
-      "prs": 231
+      "commits": 614,
+      "prs": 232
     },
     {
       "name": "portfolio",
       "owner": "Hugo-Galley",
-      "commits": 197,
-      "prs": 0
+      "commits": 229,
+      "prs": 1
     },
     {
       "name": "HealthIAi",
@@ -1684,7 +1684,7 @@
   "commitWords": [
     {
       "word": "page",
-      "count": 45
+      "count": 47
     },
     {
       "word": "services",
@@ -1743,7 +1743,7 @@
     },
     {
       "year": 2026,
-      "contributions": 1195
+      "contributions": 1230
     }
   ],
   "firstCommit": {
@@ -1752,8 +1752,8 @@
     "repo": "portfolio"
   },
   "lastCommit": {
-    "date": "2026-12-09T19:54:37+01:00",
-    "message": "feat(banques): connexion bancaire automatique via Enable Banking (#298)",
-    "repo": "numera"
+    "date": "2026-12-17T23:27:15+01:00",
+    "message": "fix(wrapped): le Worker lit une copie fraîche de /wrapped/ pour les pages de pseudo",
+    "repo": "portfolio"
   }
 }
