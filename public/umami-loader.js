@@ -17,6 +17,20 @@
   var disabled = false;
   try { disabled = !!(store && store.getItem(KEY)); } catch (e) {}
   if (disabled || location.hostname !== 'galleyhugo.com') return;
+  if (isBot()) return;
+
+  // Robots repérés dans les stats : navigateurs pilotés (webdriver), Chrome headless,
+  // crawlers qui s'annoncent, et deux configs fixes vues en boucle sans aucune interaction
+  // (Linux/Chrome 800x600 aux États-Unis, Windows/Chrome 1280x1200 à Singapour).
+  function isBot() {
+    var ua = navigator.userAgent || '';
+    if (navigator.webdriver) return true;
+    if (/headless|bot|crawl|spider|slurp|lighthouse|pagespeed|preview|phantomjs|puppeteer|playwright/i.test(ua)) return true;
+    if (!navigator.languages || navigator.languages.length === 0) return true;
+    var w = screen.width, h = screen.height;
+    if ((w === 800 && h === 600) || (w === 1280 && h === 1200)) return true;
+    return false;
+  }
   var ID = 'ecbac90b-157b-4347-9b88-d70269d34402';
   function load(src, extra) {
     var s = document.createElement('script');
