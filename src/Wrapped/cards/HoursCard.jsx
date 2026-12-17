@@ -27,6 +27,7 @@ export default function HoursCard({ data }) {
           {[0, 6, 12, 18].map((h) => <span key={h} style={{ gridColumn: h + 1 }}>{`${h}h`}</span>)}
         </div>
       </div>
+      {data.timeZone && <p className="wc-note k-up" style={{ '--i': 4 }}>{`Heures en ${data.timeZone}`}</p>}
     </CardShell>
   );
 }

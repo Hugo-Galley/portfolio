@@ -1,4 +1,4 @@
-import { fitSize } from '../format';
+import { fitSize, isVisitor } from '../format';
 
 // Frame shared by every card: 1080x1350 design pixels (see --px in Wrapped.css).
 // Kept quiet on purpose: the login at the top, the address at the bottom for LinkedIn.
@@ -14,7 +14,7 @@ export default function CardShell({ id, data, title, children }) {
         {title && <h2 className="wc-title k-wipe">{title}</h2>}
         {children}
       </div>
-      <footer className="wc-foot">galleyhugo.com/wrapped</footer>
+      <footer className="wc-foot">{isVisitor(data) ? `galleyhugo.com/wrapped/${data.user.login}` : 'galleyhugo.com/wrapped'}</footer>
     </article>
   );
 }

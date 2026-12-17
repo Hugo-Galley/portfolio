@@ -1,5 +1,5 @@
 import CardShell, { Big } from './CardShell';
-import { isNumber } from '../format';
+import { isNumber, voice } from '../format';
 import { CountUp } from '../motion';
 
 export default function ProjectCard({ data }) {
@@ -9,7 +9,7 @@ export default function ProjectCard({ data }) {
   const stats = [
     isNumber(p.commits) && { value: p.commits, label: 'commits' },
     isNumber(p.prs) && { value: p.prs, label: 'PR' },
-    share !== null && { value: share, label: 'de mes commits', suffix: ' %' },
+    share !== null && { value: share, label: voice(data, 'de mes commits', 'de tes commits'), suffix: ' %' },
   ].filter(Boolean);
   return (
     <CardShell id="project" data={data} title="Projet de l'année">

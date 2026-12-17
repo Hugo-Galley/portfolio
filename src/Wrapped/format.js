@@ -48,3 +48,16 @@ export function waffle(languages, top = 5) {
 
 export const nonEmpty = (a) => Array.isArray(a) && a.length > 0;
 export const isNumber = (n) => typeof n === 'number' && Number.isFinite(n);
+
+// A visitor's Wrapped (built by the Worker from public data) speaks to them: "Ton 2026".
+// Hugo's own page keeps the first person.
+export const isVisitor = (data) => data?.scope === 'public';
+export const voice = (data, me, you) => (isVisitor(data) ? you : me);
+
+// What a visitor's lines and languages were read from, or null on Hugo's page.
+export function scopeNote(data) {
+  if (!isVisitor(data) || !nonEmpty(data.lines?.repos)) return null;
+  const n = data.lines.repos.length;
+  const where = n === 1 ? 'dans ton repo public principal' : `dans tes ${n} plus gros repos publics`;
+  return data.lines.capped ? `${where}, sur 200 commits max par mois et par repo` : where;
+}

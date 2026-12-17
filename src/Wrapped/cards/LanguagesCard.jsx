@@ -1,5 +1,5 @@
 import CardShell, { Big } from './CardShell';
-import { formatShare, waffle } from '../format';
+import { formatShare, scopeNote, waffle } from '../format';
 
 // GitHub's own language colours (linguist), so the waffle reads like a repo's language bar.
 const COLORS = {
@@ -13,6 +13,7 @@ const colorOf = (name, k) => (name === 'Autres' ? '#30363d' : COLORS[name] || FA
 export default function LanguagesCard({ data }) {
   const parts = waffle(data.languages, 5);
   const squares = parts.flatMap((p, k) => Array.from({ length: p.squares }, () => k));
+  const note = scopeNote(data);
   return (
     <CardShell id="languages" data={data}>
       <Big text={parts[0].name} max={230} className="lang-top" />
@@ -32,6 +33,7 @@ export default function LanguagesCard({ data }) {
           ))}
         </ul>
       </div>
+      {note && <p className="wc-note k-up" style={{ '--i': 9 }}>{note}</p>}
     </CardShell>
   );
 }

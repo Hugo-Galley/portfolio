@@ -3,6 +3,7 @@ import { useSearchParams } from 'react-router-dom';
 import { CARDS } from './cards';
 import { cardFileName, CARDS_DIR, PDF_PATH } from './cardIds';
 import Story from './Story';
+import { voice } from './format';
 import './Wrapped.css';
 
 // Written by `npm run wrapped:collect`. Read through a glob so the site still builds
@@ -14,7 +15,7 @@ function RecapGrid({ cards, data, onOpen }) {
   return (
     <div className="ws-grid">
       <div className="ws-grid-head">
-        <h2>{`Mon ${data.year} en ${cards.length} cartes`}</h2>
+        <h2>{`${voice(data, 'Mon', 'Ton')} ${data.year} en ${cards.length} cartes`}</h2>
         <a className="ws-button" href={PDF_PATH} download>Télécharger le carrousel PDF</a>
       </div>
       <ul className="ws-grid-list">

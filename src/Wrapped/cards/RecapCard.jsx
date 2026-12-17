@@ -1,5 +1,5 @@
 import CardShell from './CardShell';
-import { formatNumber, isNumber, nonEmpty } from '../format';
+import { formatNumber, isNumber, nonEmpty, voice } from '../format';
 
 // The card meant for LinkedIn: the year in six tiles, each one only if its number exists.
 export function recapTiles(data) {
@@ -19,7 +19,7 @@ export default function RecapCard({ data }) {
   const tiles = recapTiles(data);
   return (
     <CardShell id="recap" data={data}>
-      <h2 className="wc-title wc-title--huge k-slam">{`Mon ${data.year}`}</h2>
+      <h2 className="wc-title wc-title--huge k-slam">{`${voice(data, 'Mon', 'Ton')} ${data.year}`}</h2>
       {data.persona?.label && <p className="wc-sub k-wipe" style={{ '--i': 1 }}>{data.persona.label}</p>}
       <ul className="recap-tiles">
         {tiles.map((tile, k) => (
