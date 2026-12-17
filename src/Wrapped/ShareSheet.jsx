@@ -100,7 +100,10 @@ export default function ShareSheet({ data, card, onClose }) {
         <ul className="ws-share-networks">
           {networkLinks(url, text).map((l) => (
             <li key={l.id}>
-              <a className={`ws-share-net ws-share-net--${l.id}`} href={l.href} target="_blank" rel="noopener noreferrer"><NetworkLogo id={l.id} />{l.label}</a>
+              <a className={`ws-share-net ws-share-net--${l.id}`} href={l.href} target="_blank" rel="noopener noreferrer" aria-label={l.logoOnly ? l.label : undefined}>
+                <NetworkLogo id={l.id} />
+                {!l.logoOnly && l.label}
+              </a>
             </li>
           ))}
         </ul>

@@ -43,6 +43,13 @@ describe('ShareSheet', () => {
     expect(await screen.findByText('Lien copié')).toBeInTheDocument();
   });
 
+  test('X shows only its logo, and keeps its name for screen readers', () => {
+    open();
+    const x = screen.getByRole('link', { name: 'X' });
+    expect(x.textContent).toBe('');
+    expect(x.querySelector('svg')).not.toBeNull();
+  });
+
   test('offers LinkedIn, X and WhatsApp in a new tab, each with its logo', () => {
     open();
     for (const name of ['LinkedIn', 'X', 'WhatsApp']) {
