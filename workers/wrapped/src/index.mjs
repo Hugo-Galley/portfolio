@@ -2,12 +2,16 @@
 // Cached 24 h in KV (1 h for an unknown login); uncached requests are rate limited per IP.
 import { buildWrapped, isOrganization } from '../../../scripts/wrapped/build-public.mjs';
 import { isValidLogin } from '../../../scripts/wrapped/login.mjs';
+import { personalizePage } from './page.mjs';
 
 const YEAR = 2026;
 const DAY = 86400;
 const HOUR = 3600;
 const ORIGINS = new Set(['https://galleyhugo.com', 'http://localhost:3000']);
 const ROUTE = /^\/v1\/wrapped\/([^/]+)\/?$/;
+const SITE_HOSTS = new Set(['galleyhugo.com', 'www.galleyhugo.com']);
+const PAGE = /^\/wrapped\/([^/]+)\/?$/;
+const OWNER = 'hugo-galley';
 
 const MESSAGES = {
   bad_login: "Ce pseudo GitHub n'est pas valide.",
@@ -46,9 +50,33 @@ function respond(status, body, origin, extra = {}) {
 }
 const error = (status, code, origin) => respond(status, { error: code, message: MESSAGES[code] }, origin);
 
-export function createHandler({ build = buildWrapped, isOrg = isOrganization, fetchImpl } = {}) {
+// galleyhugo.com/wrapped/* (see page.mjs): a visitor's page with its own preview; everything
+// else under /wrapped goes to GitHub Pages as before. Never calls GitHub, never logs the login.
+async function sitePage(request, env, originFetch) {
+  const match = PAGE.exec(new URL(request.url).pathname);
+  let login = '';
+  try { login = match ? decodeURIComponent(match[1]) : ''; } catch { login = ''; }
+  if (request.method !== 'GET' || !isValidLogin(login) || login.toLowerCase() === OWNER) return originFetch(request);
+
+  const home = await originFetch(`https://galleyhugo.com/wrapped/`);
+  if (!home.ok) return originFetch(request);
+  const cached = await env.CACHE.get(`${YEAR}:${login.toLowerCase()}`);
+  let data = null;
+  try { const c = cached && JSON.parse(cached); if (c?.status === 200) data = c.body; } catch { data = null; }
+  // keep the site's own headers (security headers included), with a short cache
+  const headers = new Headers(home.headers);
+  headers.set('Content-Type', 'text/html; charset=utf-8');
+  headers.set('Cache-Control', 'public, max-age=300');
+  headers.delete('Content-Length');
+  headers.delete('ETag');
+  headers.delete('Last-Modified');
+  return new Response(personalizePage(await home.text(), login, data), { status: 200, headers });
+}
+
+export function createHandler({ build = buildWrapped, isOrg = isOrganization, fetchImpl, originFetch = (r) => fetch(r) } = {}) {
   return {
     async fetch(request, env) {
+      if (SITE_HOSTS.has(new URL(request.url).hostname)) return sitePage(request, env, originFetch);
       const origin = request.headers.get('Origin');
       if (request.method === 'OPTIONS') return respond(204, '', origin, { 'Access-Control-Allow-Methods': 'GET' });
       const match = ROUTE.exec(new URL(request.url).pathname);

@@ -17,3 +17,16 @@ describe('seoFor', () => {
     expect(seoFor('/nope/x', 'en').noIndex).toBe(true);
   });
 });
+
+describe('the Wrapped preview image', () => {
+  test('every /wrapped page shows the Wrapped image, the rest of the site keeps its own', () => {
+    for (const path of ['/wrapped', '/wrapped/Hugo-Galley', '/wrapped/perber']) {
+      expect(seoFor(path, 'fr').image).toEqual({
+        url: 'https://galleyhugo.com/og/wrapped-2026.png',
+        type: 'image/png',
+        alt: expect.stringContaining('Wrapped 2026'),
+      });
+    }
+    expect(seoFor('/', 'fr').image).toBeUndefined();
+  });
+});

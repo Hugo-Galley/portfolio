@@ -4,6 +4,7 @@ import { CARDS } from './cards';
 import { OWNER_LOGIN } from './cardIds';
 import Story from './Story';
 import RecapGrid from './RecapGrid';
+import ShareSheet from './ShareSheet';
 import YourTurn from './YourTurn';
 import WrappedPage from './WrappedPage';
 import { browserTimeZone, timeZones, withHours } from './timezone';
@@ -94,7 +95,8 @@ export default function VisitorPage({ api = API, fetchImpl = defaultFetch, owner
       extras={{
         hours: <TimeZonePicker value={timeZone} onChange={setTimeZone} />,
       }}
-      renderGrid={(open) => <RecapGrid cards={cards} data={data} onOpen={open} browserExport />}
+      renderGrid={(open, share) => <RecapGrid cards={cards} data={data} onOpen={open} onShare={share} browserExport />}
+      renderShare={({ card, close }) => <ShareSheet data={data} card={card} onClose={close} />}
     />
   );
 }

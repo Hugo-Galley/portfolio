@@ -116,8 +116,19 @@ const SEO_TRANSLATIONS = {
 const OWNER_PATH = '/wrapped/Hugo-Galley';
 const canonicalLookup = (path) => (path.toLowerCase() === OWNER_PATH.toLowerCase() ? OWNER_PATH : path);
 
-// Title, description and indexing of a path (without trailing slash).
+const WRAPPED_IMAGE = {
+  url: 'https://galleyhugo.com/og/wrapped-2026.png',
+  type: 'image/png',
+  alt: 'Wrapped 2026 : ton année sur GitHub en cartes',
+};
+
+// Title, description, indexing and (for the Wrapped) preview image of a path (without trailing slash).
 export function seoFor(path, language) {
+  const seo = baseSeo(path, language);
+  return /^\/wrapped(\/|$)/.test(canonicalLookup(path)) ? { ...seo, image: WRAPPED_IMAGE } : seo;
+}
+
+function baseSeo(path, language) {
   const lookupPath = canonicalLookup(path);
   const translations = SEO_TRANSLATIONS[language] || SEO_TRANSLATIONS['en'];
   // a visitor's Wrapped (/wrapped/<login>): its own title, never indexed
@@ -154,8 +165,8 @@ export default function SeoManager() {
   const enUrl = `${SITE_URL}${canonicalPath}?lang=en`;
 
   const projectSchema = PROJECT_SCHEMAS[lookupPath];
-  const ogImage = OG_IMAGE[language] || OG_IMAGE.fr;
-  const ogAlt = OG_ALT[language] || OG_ALT.fr;
+  const ogImage = seo.image?.url ?? (OG_IMAGE[language] || OG_IMAGE.fr);
+  const ogAlt = seo.image?.alt ?? (OG_ALT[language] || OG_ALT.fr);
   // several aspect ratios let Google pick the best crop for each place it shows the page
   const schemaImages = [
     { '@type': 'ImageObject', url: ogImage, width: 1200, height: 630, caption: ogAlt },
@@ -308,7 +319,7 @@ export default function SeoManager() {
       <meta property="og:image:secure_url" content={ogImage} />
       <meta property="og:image:width" content="1200" />
       <meta property="og:image:height" content="630" />
-      <meta property="og:image:type" content="image/jpeg" />
+      <meta property="og:image:type" content={seo.image?.type ?? 'image/jpeg'} />
       <meta property="og:image:alt" content={ogAlt} />
       <meta property="og:locale" content={language === 'fr' ? 'fr_FR' : 'en_US'} />
       <meta property="og:locale:alternate" content={language === 'fr' ? 'en_US' : 'fr_FR'} />

@@ -9,7 +9,12 @@ name = "wrapped-api"
 main = "src/index.mjs"
 compatibility_date = "2026-12-01"
 workers_dev = false
-routes = [{ pattern = "wrapped-api.galleyhugo.com", custom_domain = true }]
+routes = [
+  { pattern = "wrapped-api.galleyhugo.com", custom_domain = true },
+  # galleyhugo.com/wrapped/<login> answered by the Worker (src/page.mjs): a 200 and a link preview
+  # naming the account, instead of GitHub Pages' 404. Everything else under /wrapped goes through.
+  { pattern = "galleyhugo.com/wrapped/*", zone_name = "galleyhugo.com" },
+]
 
 [[kv_namespaces]]
 binding = "CACHE"

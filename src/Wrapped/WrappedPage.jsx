@@ -3,6 +3,7 @@ import { useSearchParams } from 'react-router-dom';
 import { CARDS } from './cards';
 import Story from './Story';
 import RecapGrid from './RecapGrid';
+import ShareSheet from './ShareSheet';
 import './Wrapped.css';
 
 // Written by `npm run wrapped:collect`. Read through a glob so the site still builds
@@ -63,7 +64,8 @@ export default function WrappedPage({ data = DATA }) {
       cards={cards}
       data={data}
       startId={mounted ? params.get('card') : null}
-      renderGrid={(open) => <RecapGrid cards={cards} data={data} onOpen={open} />}
+      renderGrid={(open, share) => <RecapGrid cards={cards} data={data} onOpen={open} onShare={share} />}
+      renderShare={({ card, close }) => <ShareSheet data={data} card={card} onClose={close} />}
     />
   );
 }

@@ -3,6 +3,7 @@ import { createRoot, hydrateRoot } from 'react-dom/client';
 import { HelmetProvider } from 'react-helmet-async';
 import App from './App';
 import ErrorBoundary from './components/ErrorBoundary';
+import { shouldHydrate } from './hydration';
 
 const rootElement = document.getElementById('root');
 
@@ -22,10 +23,10 @@ const appContent = (
   </StrictMode>
 );
 
-// If the root already has children (pre-rendered by react-snap),
-// use hydrateRoot for seamless hydration. Otherwise, use createRoot.
-if (rootElement.hasChildNodes()) {
+// Pre-rendered HTML (scripts/prerender.mjs) is hydrated only on the page it was made for.
+if (shouldHydrate(rootElement, window.location.pathname)) {
   hydrateRoot(rootElement, appContent);
 } else {
+  rootElement.replaceChildren();
   createRoot(rootElement).render(appContent);
 }

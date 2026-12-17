@@ -14,12 +14,22 @@ const DURATION = { intro: 5, recap: 10 }; // seconds on screen, 7 by default
  * function of { toGrid } ({ recap: ({ toGrid }) => <button/> }): outside the card, so it never
  * covers it and never shows in a PNG.
  */
-export default function Story({ cards, data, startId, renderGrid, extras = {} }) {
+// `renderShare({ card, close })` draws the share sheet; the story holds still while it is open.
+function ShareIcon() {
+  return (
+    <svg viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" strokeWidth="2.4" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true">
+      <path d="M12 3v13M7 8l5-5 5 5M5 13v6a2 2 0 0 0 2 2h10a2 2 0 0 0 2-2v-6" />
+    </svg>
+  );
+}
+
+export default function Story({ cards, data, startId, renderGrid, renderShare, extras = {} }) {
   const [index, setIndex] = useState(0);
   const [dir, setDir] = useState('next');
   const [paused, setPaused] = useState(false);
   const [held, setHeld] = useState(false);
   const [typing, setTyping] = useState(false);
+  const [sharing, setSharing] = useState(false);
   const press = useRef(null);
   const last = cards.length; // the grid
 
@@ -37,7 +47,7 @@ export default function Story({ cards, data, startId, renderGrid, extras = {} })
 
   useEffect(() => {
     const onKey = (e) => {
-      if (e.altKey || e.ctrlKey || e.metaKey) return;
+      if (sharing || e.altKey || e.ctrlKey || e.metaKey) return;
       // arrows and Space belong to a field being typed in
       if (e.target instanceof Element && e.target.closest('input, select, textarea')) return;
       if (e.key === 'ArrowRight') { e.preventDefault(); go(1); }
@@ -48,7 +58,7 @@ export default function Story({ cards, data, startId, renderGrid, extras = {} })
     };
     window.addEventListener('keydown', onKey);
     return () => window.removeEventListener('keydown', onKey);
-  }, [go, last]);
+  }, [go, last, sharing]);
 
   // press and hold: the card sinks a little and the story stops until it is released
   const onPointerDown = (e) => {
@@ -78,7 +88,7 @@ export default function Story({ cards, data, startId, renderGrid, extras = {} })
 
   const current = cards[index];
   const name = data.user?.name || data.user?.login;
-  const stopped = paused || held || typing;
+  const stopped = paused || held || typing || sharing;
   const toGrid = () => { setDir('next'); setIndex(last); };
   const rawExtra = current ? extras[current.id] : null;
   const extra = typeof rawExtra === 'function' ? rawExtra({ toGrid }) : rawExtra;
@@ -117,15 +127,14 @@ export default function Story({ cards, data, startId, renderGrid, extras = {} })
           {current ? `Carte ${index + 1} sur ${cards.length}` : 'Toutes les cartes'}
         </span>
         <span className="ws-top-right">
-          {current && (
-            <button type="button" className="ws-link" onClick={() => setPaused((p) => !p)} aria-pressed={paused}>
-              {paused ? 'Lecture' : 'Pause'}
-            </button>
-          )}
-          {current ? (
-            <button type="button" className="ws-link" onClick={() => setIndex(last)}>Toutes les cartes</button>
-          ) : (
+          {!current && (
             <button type="button" className="ws-link" onClick={() => { setDir('next'); setIndex(0); }}>Revoir</button>
+          )}
+          {renderShare && (
+            <button type="button" className="ws-share-button" onClick={() => setSharing(true)} aria-haspopup="dialog">
+              <ShareIcon />
+              Partager
+            </button>
           )}
         </span>
       </nav>
@@ -149,8 +158,9 @@ export default function Story({ cards, data, startId, renderGrid, extras = {} })
         </div>
       ) : null}
       {current ? null : (
-        renderGrid((id) => { setDir('next'); setIndex(cards.findIndex((c) => c.id === id)); })
+        renderGrid((id) => { setDir('next'); setIndex(cards.findIndex((c) => c.id === id)); }, () => setSharing(true))
       )}
+      {sharing && renderShare?.({ card: current ?? null, close: () => setSharing(false) })}
     </section>
   );
 }

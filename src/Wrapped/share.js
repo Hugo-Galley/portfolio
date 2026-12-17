@@ -1,0 +1,24 @@
+// What a Wrapped is shared with: its own page, a sentence with a real number, the networks.
+import { OWNER_LOGIN } from './cardIds';
+import { formatNumber, isNumber, isVisitor } from './format';
+
+const SITE = 'https://galleyhugo.com';
+
+export const shareLogin = (data) => (isVisitor(data) ? data.user.login : OWNER_LOGIN);
+export const shareUrl = (data) => `${SITE}/wrapped/${shareLogin(data)}`;
+export const shareTitle = (data) => `Wrapped ${data.year} de @${shareLogin(data)}`;
+
+export function shareText(data) {
+  const n = data.totals?.contributions;
+  const figure = isNumber(n) && n > 0 ? ` : ${formatNumber(n)} contributions sur GitHub` : '';
+  return `Le Wrapped ${data.year} de @${shareLogin(data)}${figure}. Et toi ?`;
+}
+
+const enc = encodeURIComponent;
+export function networkLinks(url, text) {
+  return [
+    { id: 'linkedin', label: 'LinkedIn', href: `https://www.linkedin.com/sharing/share-offsite/?url=${enc(url)}` },
+    { id: 'x', label: 'X', href: `https://x.com/intent/post?text=${enc(text)}&url=${enc(url)}` },
+    { id: 'whatsapp', label: 'WhatsApp', href: `https://wa.me/?text=${enc(`${text} ${url}`)}` },
+  ];
+}
