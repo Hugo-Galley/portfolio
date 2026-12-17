@@ -8,7 +8,6 @@ import HoursCard from './HoursCard';
 import ProjectCard from './ProjectCard';
 import LanguagesCard from './LanguagesCard';
 import OpenSourceCard from './OpenSourceCard';
-import CommitsCard from './CommitsCard';
 import HistoryCard from './HistoryCard';
 import RecapCard from './RecapCard';
 
@@ -26,7 +25,6 @@ export const CARDS = [
   { id: 'project', Component: ProjectCard, isAvailable: (d) => Boolean(d?.projectOfYear?.name) },
   { id: 'languages', Component: LanguagesCard, isAvailable: (d) => nonEmpty(d?.languages) },
   { id: 'opensource', Component: OpenSourceCard, isAvailable: (d) => nonEmpty(d?.openSource) },
-  { id: 'commits', Component: CommitsCard, isAvailable: (d) => nonEmpty(d?.commitWords) },
   {
     id: 'history',
     Component: HistoryCard,

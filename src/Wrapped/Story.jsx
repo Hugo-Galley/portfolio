@@ -77,7 +77,7 @@ export default function Story({ cards, data, startId, renderGrid }) {
       data-step={current ? current.id : 'grid'}
       style={{ '--dur': `${DURATION[current?.id] || 7}s` }}
     >
-      <h1 className="sr-only">{`GitHub Wrapped ${data.year} de ${name}`}</h1>
+      <h1 className="sr-only">{`Wrapped ${data.year} de ${name}`}</h1>
 
       <div className="ws-progress" aria-hidden="true">
         {cards.map((c, i) => (

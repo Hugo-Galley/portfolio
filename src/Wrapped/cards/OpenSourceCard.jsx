@@ -13,7 +13,7 @@ export default function OpenSourceCard({ data }) {
       </Big>
       <p className="wc-label wc-label--big k-wipe" style={{ '--i': 2 }}>PR mergées dans l'open source</p>
       <ul className="wos-list">
-        {list.slice(0, 4).map((r, k) => (
+        {list.filter((r) => r.merged > 0).slice(0, 4).map((r, k) => (
           <li key={r.repo} className="k-up" style={{ '--i': 4 + k }}>
             <span className="wos-name">{r.repo.split('/').pop()}</span>
             <span className="wos-count">{formatNumber(r.merged)}</span>

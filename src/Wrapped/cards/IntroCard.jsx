@@ -26,8 +26,8 @@ export default function IntroCard({ data }) {
           })}
         </div>
       )}
-      <p className="intro-kicker k-wipe" style={{ '--i': 4 }}>GitHub Wrapped</p>
-      <h2 className="intro-year k-slam" aria-label={`GitHub Wrapped ${year}`}>
+      <p className="intro-kicker k-wipe" style={{ '--i': 4 }}>Wrapped</p>
+      <h2 className="intro-year k-slam" aria-label={`Wrapped ${year}`}>
         <span>{year.slice(0, 2)}</span>
         <span>{year.slice(2)}</span>
       </h2>
