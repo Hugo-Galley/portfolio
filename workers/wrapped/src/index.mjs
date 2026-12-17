@@ -58,7 +58,9 @@ async function sitePage(request, env, originFetch) {
   try { login = match ? decodeURIComponent(match[1]) : ''; } catch { login = ''; }
   if (request.method !== 'GET' || !isValidLogin(login) || login.toLowerCase() === OWNER) return originFetch(request);
 
-  const home = await originFetch(`https://galleyhugo.com/wrapped/`);
+  // the query changes every minute: GitHub Pages caches /wrapped/ for 10 min, and right after a
+  // deploy that copy names a script that no longer exists (the app would never start)
+  const home = await originFetch(`https://galleyhugo.com/wrapped/?v=${Math.floor(Date.now() / 60000)}`);
   if (!home.ok) return originFetch(request);
   const cached = await env.CACHE.get(`${YEAR}:${login.toLowerCase()}`);
   let data = null;

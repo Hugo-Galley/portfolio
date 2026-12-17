@@ -75,7 +75,9 @@ describe('page route (galleyhugo.com/wrapped/*)', () => {
     const html = await res.text();
     expect(html).toContain('<title>Le Wrapped 2026 de @perber</title>');
     expect(html).toContain(`${N} contributions`);
-    expect(origin).toHaveBeenCalledWith('https://galleyhugo.com/wrapped/');
+    // a fresh copy (the query changes every minute): after a deploy, GitHub Pages' cache would
+    // otherwise hand an HTML whose script was just deleted
+    expect(origin.mock.calls[0][0]).toMatch(/^https:\/\/galleyhugo\.com\/wrapped\/\?v=\d+$/);
   });
 
   test('works before the Wrapped is cached, without calling GitHub', async () => {
