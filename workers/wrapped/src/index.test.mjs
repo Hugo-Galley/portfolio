@@ -71,6 +71,15 @@ describe('Worker', () => {
     expect(calls).toEqual([]);
   });
 
+  test('a GitHub failure logs no login', async () => {
+    const spy = vi.spyOn(console, 'error').mockImplementation(() => {});
+    const { get } = setup({ build: async () => { throw new Error("GitHub GraphQL: [{\"message\":\"user Someone-Secret is blocked\"}]"); } });
+    await get('/v1/wrapped/someone-secret');
+    expect(spy).toHaveBeenCalled();
+    expect(JSON.stringify(spy.mock.calls).toLowerCase()).not.toContain('someone-secret');
+    spy.mockRestore();
+  });
+
   test('a GitHub failure is a 502 and is not cached', async () => {
     const { get, kv } = setup({ build: async () => { throw new Error('boom'); } });
     const res = await get('/v1/wrapped/perber');

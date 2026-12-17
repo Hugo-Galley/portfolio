@@ -19,5 +19,6 @@ name = "LIMITER"
 namespace_id = "1001"
 simple = { limit = 10, period = 60 }
 
+# no request logs: they would keep the logins looked up (/v1/wrapped/<login>)
 [observability]
-enabled = true
+enabled = false

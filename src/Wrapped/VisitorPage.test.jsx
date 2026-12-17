@@ -77,17 +77,10 @@ describe('VisitorPage', () => {
     expect(screen.getByText('heures en Europe/Paris · 2026')).toBeInTheDocument();
   });
 
-  test('counts a view in the site statistics, with the login and the result', async () => {
+  test('sends the login to no statistics', async () => {
     const { container } = renderAt('/wrapped/Perber');
     await waitFor(() => expect(currentCard(container)).toBe('intro'));
-    expect(trackEvent).toHaveBeenCalledTimes(1);
-    expect(trackEvent).toHaveBeenCalledWith('wrapped-view', { login: 'perber', result: 'ok' });
-  });
-
-  test('an unknown login is counted as not found', async () => {
-    renderAt('/wrapped/ghost', reply(404, { error: 'not_found', message: "Ce pseudo GitHub n'existe pas." }));
-    await screen.findByText(/n'existe pas/);
-    expect(trackEvent).toHaveBeenCalledWith('wrapped-view', { login: 'ghost', result: 'not_found' });
+    expect(trackEvent).not.toHaveBeenCalled();
   });
 
   test('an unknown login says so', async () => {
@@ -144,9 +137,9 @@ describe('WrappedHome', () => {
     expect(screen.queryByRole('link', { name: /Wrapped de Hugo/ })).not.toBeInTheDocument();
   });
 
-  test('says that the logins looked up are counted', () => {
+  test('says nothing about counting logins: none are kept', () => {
     renderAt('/wrapped');
-    expect(screen.getByText(/pseudos consultés/)).toBeInTheDocument();
+    expect(screen.queryByText(/pseudos consultés/)).not.toBeInTheDocument();
   });
 
   test('without Hugo\'s numbers, the home still works', () => {
@@ -172,6 +165,22 @@ describe('YourTurn', () => {
     expect(screen.getByText('page de visiteur')).toBeInTheDocument();
   });
 
+  test('with the session recorder running, loads the page for real so the recorder stops', () => {
+    const assign = vi.fn();
+    vi.stubGlobal('location', { ...window.location, assign });
+    window.__umamiRecorder = true;
+    try {
+      renderForm();
+      fireEvent.change(screen.getByLabelText('Ton pseudo GitHub'), { target: { value: 'perber' } });
+      fireEvent.click(screen.getByRole('button', { name: /Voir mon Wrapped/ }));
+      expect(assign).toHaveBeenCalledWith('/wrapped/perber');
+      expect(screen.queryByText('page de visiteur')).not.toBeInTheDocument();
+    } finally {
+      delete window.__umamiRecorder;
+      vi.unstubAllGlobals();
+    }
+  });
+
   test('refuses an invalid login without leaving', () => {
     renderForm();
     fireEvent.change(screen.getByLabelText('Ton pseudo GitHub'), { target: { value: 'a--b' } });
@@ -194,15 +203,9 @@ describe('the story', () => {
     expect(container.querySelector('.ws-top').contains(screen.getByLabelText('Fuseau horaire'))).toBe(true);
   });
 
-  test('Hugo\'s recap invites the visitor: "Et toi ?" opens the grid and its form', () => {
-    const { container } = render(
-      <MemoryRouter initialEntries={['/wrapped?card=recap']}>
-        <WrappedPage data={fixture} />
-      </MemoryRouter>
-    );
-    expect(container.querySelector('.ws-stage .wrapped-card').getAttribute('data-card-id')).toBe('recap');
-    fireEvent.click(screen.getByRole('button', { name: 'Et toi ?' }));
-    expect(screen.getByLabelText('Ton pseudo GitHub')).toBeInTheDocument();
-    expect(container.querySelector('.ws-stage')).toBeNull();
+  test('no "Et toi ?" pop-up on the recap card', async () => {
+    const { container } = renderAt('/wrapped/perber');
+    await goTo(container, 'recap');
+    expect(screen.queryByRole('button', { name: 'Et toi ?' })).not.toBeInTheDocument();
   });
 });

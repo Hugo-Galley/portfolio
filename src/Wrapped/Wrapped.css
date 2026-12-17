@@ -524,16 +524,8 @@
 .intro-kicker { margin-top: auto; font-size: calc(56 * var(--px)); font-weight: 800; letter-spacing: -0.03em; }
 .wrapped-card .intro-kicker + .intro-year { margin-top: calc(8 * var(--px)); }
 
-/* ── A control in the top bar while a card plays (time zone, "Et toi ?") ── */
+/* ── A control in the top bar while a card plays (the time zone) ── */
 .ws-top-extra { display: flex; justify-content: center; min-width: 0; flex: 0 1 auto; }
-.ws-cta {
-  padding: 6px 16px;
-  border-radius: 999px;
-  background: var(--story-ink);
-  color: var(--story-bg);
-  animation: k-pop 0.5s cubic-bezier(0.3, 1.6, 0.45, 1) 1s both;
-}
-.ws-cta:hover { text-decoration: none; filter: brightness(1.1); }
 
 .ws-yourturn { display: grid; gap: 10px; }
 .ws-yourturn-title { font-size: 1.35rem; font-weight: 900; letter-spacing: -0.03em; }
@@ -709,7 +701,6 @@ button.ws-download:disabled { cursor: progress; opacity: 0.6; }
 @media (max-width: 480px) {
   .ws-top { font-size: 0.8rem; }
   .ws-top-right { gap: 12px; }
-  .ws-cta { padding: 5px 12px; }
 }
 
 /* phone: the hero fills the first screen, centred; the example cards come after it */

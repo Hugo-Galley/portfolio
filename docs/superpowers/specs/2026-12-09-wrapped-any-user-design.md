@@ -99,5 +99,10 @@ Ils remplacent ce qui est écrit plus haut quand les deux se contredisent.
 - **Le pied de toutes les cartes** est `galleyhugo.com/wrapped`.
 - **L'historique** couvre les 5 dernières années (2022 à 2026), et non plus depuis la création du compte. Avec 14 barres, la carte débordait.
 - **Mobile d'abord** : dans la story, le contenu 4:5 de la carte est centré dans l'écran, sur la hauteur laissée libre sous la barre du haut. Sur téléphone, les marges latérales sont plus fines. Aucune carte ne déborde, du téléphone (375×812) au bureau.
-- **Les contrôles** (fuseau, « Et toi ? ») sont dans la barre du haut, jamais par-dessus la carte. Le fuseau est écrit dans l'en-tête de la carte des heures (« heures en Europe/Paris · 2026 »).
-- **Statistiques** : chaque consultation envoie à Umami, auto-hébergé et sans cookie, l'événement `wrapped-view` avec `{ login, result }`. L'accueil le dit : « Les pseudos consultés sont comptés dans les statistiques de ce site, sans cookie. »
+- **Le sélecteur de fuseau** est dans la barre du haut, jamais par-dessus la carte. Le fuseau est écrit dans l'en-tête de la carte des heures (« heures en Europe/Paris · 2026 »).
+- **Aucun pseudo n'est gardé** (décidé par Hugo, il remplace le suivi d'abord prévu) :
+  - pas d'événement Umami ni de mention sur l'accueil ;
+  - Umami reçoit `/wrapped/:pseudo` à la place de l'adresse, du référent et du titre (`umamiBeforeSend` dans `public/umami-loader.js`) ;
+  - l'enregistreur de sessions n'est jamais lancé sur `/wrapped/<pseudo>` (le formulaire recharge la page s'il tournait déjà) ;
+  - le Worker ne journalise pas les requêtes (`observability` désactivé) et retire le pseudo de ses messages d'erreur. Seul le cache KV le contient, pendant 24 h, pour servir la page.
+- **Pas de bouton « Et toi ? »** en surimpression sur le récap. Le formulaire reste en tête de la grille finale.

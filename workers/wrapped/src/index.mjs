@@ -71,7 +71,9 @@ export function createHandler({ build = buildWrapped, fetchImpl } = {}) {
       try {
         data = await build(makeGraphql(env.GITHUB_TOKEN, fetchImpl ?? fetch), login, YEAR);
       } catch (e) {
-        console.error(`wrapped ${login}: ${e.message}`);
+        // the login is not logged: the Wrapped keeps no trace of who was looked up
+        // (a valid login is only letters, digits and hyphens: safe in a RegExp)
+        console.error(`wrapped: ${String(e.message).replace(new RegExp(login, 'gi'), ':pseudo')}`);
         return error(502, 'github_error', origin);
       }
       if (!data) {

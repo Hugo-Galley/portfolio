@@ -15,7 +15,10 @@ export default function YourTurn({ title = 'Et toi ?', variant = '' }) {
       setError(`« ${login || ' '} » n'est pas un pseudo GitHub.`);
       return;
     }
-    navigate(`/wrapped/${login}`);
+    // the session recorder (public/umami-loader.js) films the page with its address: it is
+    // never started on /wrapped/<login>, so if it already runs, a real page load stops it
+    if (window.__umamiRecorder) window.location.assign(`/wrapped/${login}`);
+    else navigate(`/wrapped/${login}`);
   };
 
   return (

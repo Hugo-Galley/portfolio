@@ -63,7 +63,6 @@ export default function WrappedPage({ data = DATA }) {
       cards={cards}
       data={data}
       startId={mounted ? params.get('card') : null}
-      extras={{ recap: ({ toGrid }) => <button type="button" className="ws-link ws-cta" onClick={toGrid}>Et toi ?</button> }}
       renderGrid={(open) => <RecapGrid cards={cards} data={data} onOpen={open} />}
     />
   );

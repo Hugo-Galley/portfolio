@@ -1,4 +1,5 @@
 // Charge Umami uniquement sur galleyhugo.com et si ce navigateur n'est pas exclu.
+// Les pseudos du Wrapped ne sont jamais envoyés : voir umamiBeforeSend plus bas.
 // Exclure son navigateur : https://galleyhugo.com/?umami=off (une fois par navigateur/appareil).
 // Réactiver : https://galleyhugo.com/?umami=on
 // (recorder.js ne respecte ni data-domains ni umami.disabled, d'où ce chargement conditionnel.)
@@ -26,6 +27,29 @@
     for (var k in extra) s.setAttribute(k, extra[k]);
     document.head.appendChild(s);
   }
-  load('script.js', { 'data-performance': 'true' });
-  load('recorder.js', {});
+  // Wrapped: the GitHub logins people look up are not kept. Whatever Umami sends about a page
+  // /wrapped/<login> (address, referrer, title) says /wrapped/:pseudo instead; Hugo's own
+  // /wrapped/Hugo-Galley is left as it is.
+  var LOGIN_PATH = /(\/wrapped\/)(?!hugo-galley(?:[\/?#]|$))[^\/?#]+/i;
+  window.umamiBeforeSend = function (type, payload) {
+    if (!payload) return payload;
+    var masked = false;
+    ['url', 'referrer'].forEach(function (k) {
+      if (typeof payload[k] === 'string' && LOGIN_PATH.test(payload[k])) {
+        payload[k] = payload[k].replace(LOGIN_PATH, '$1:pseudo');
+        masked = true;
+      }
+    });
+    if ((masked || LOGIN_PATH.test(location.pathname)) && typeof payload.title === 'string') {
+      payload.title = payload.title.replace(/@[A-Za-z0-9-]+/g, '@pseudo');
+    }
+    return payload;
+  };
+  load('script.js', { 'data-performance': 'true', 'data-before-send': 'umamiBeforeSend' });
+  // The session recorder films the page with its full address: never on /wrapped/<login>.
+  // (YourTurn reloads the page when it runs, so it stops before a login is shown.)
+  if (!LOGIN_PATH.test(location.pathname)) {
+    window.__umamiRecorder = true;
+    load('recorder.js', {});
+  }
 })();

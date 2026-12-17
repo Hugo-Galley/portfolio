@@ -7,7 +7,6 @@ import RecapGrid from './RecapGrid';
 import YourTurn from './YourTurn';
 import WrappedPage from './WrappedPage';
 import { browserTimeZone, timeZones, withHours } from './timezone';
-import { trackEvent } from '../hooks/useUmami';
 import './Wrapped.css';
 
 const API = import.meta.env.VITE_WRAPPED_API ?? '';
@@ -54,8 +53,6 @@ export default function VisitorPage({ api = API, fetchImpl = defaultFetch, owner
       .then(async (res) => {
         const body = await res.json().catch(() => ({}));
         if (!alive) return;
-        // the site's own statistics (self-hosted Umami): which login, and what came back
-        trackEvent('wrapped-view', { login: login.toLowerCase(), result: res.ok ? 'ok' : body.error || `http_${res.status}` });
         if (res.ok) setState({ status: 'ready', raw: body });
         else setState({ status: 'error', message: body.message || FALLBACK_ERROR });
       })
@@ -87,7 +84,6 @@ export default function VisitorPage({ api = API, fetchImpl = defaultFetch, owner
       startId={null}
       extras={{
         hours: <TimeZonePicker value={timeZone} onChange={setTimeZone} />,
-        recap: ({ toGrid }) => <button type="button" className="ws-link ws-cta" onClick={toGrid}>Et toi ?</button>,
       }}
       renderGrid={(open) => <RecapGrid cards={cards} data={data} onOpen={open} browserExport />}
     />

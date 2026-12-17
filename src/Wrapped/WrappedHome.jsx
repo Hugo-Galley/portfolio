@@ -66,7 +66,6 @@ export default function WrappedHome({ example = DATA }) {
         </p>
         <YourTurn variant="hero" title="Entre ton pseudo GitHub" />
         <p className="wh-fine">Données publiques de GitHub · aucune connexion · rien à installer</p>
-        <p className="wh-fine">Les pseudos consultés sont comptés dans les statistiques de ce site, sans cookie.</p>
       </section>
 
       {cards.length > 0 && (
