@@ -10,3 +10,6 @@ export const cardFileName = (id) => `${String(CARD_IDS.indexOf(id) + 1).padStart
 
 export const CARDS_DIR = '/wrapped-2026/cards';
 export const PDF_PATH = '/wrapped-2026/wrapped-2026-carrousel.pdf';
+
+// Hugo's own login: /wrapped/<it> shows his full Wrapped (src/data), not the public-only version.
+export const OWNER_LOGIN = 'Hugo-Galley';

@@ -10,12 +10,16 @@ const DURATION = { intro: 5, recap: 10 }; // seconds on screen, 7 by default
  * Full-screen story: one card at a time, then the grid of every card (index === cards.length).
  * It plays by itself (the progress bar is the timer). Tap right or left to move, hold to pause,
  * swipe, or use the arrow keys; Space pauses.
+ * `extras` adds a control to the top bar while a given card plays ({ hours: <picker/> }), or a
+ * function of { toGrid } ({ recap: ({ toGrid }) => <button/> }): outside the card, so it never
+ * covers it and never shows in a PNG.
  */
-export default function Story({ cards, data, startId, renderGrid }) {
+export default function Story({ cards, data, startId, renderGrid, extras = {} }) {
   const [index, setIndex] = useState(0);
   const [dir, setDir] = useState('next');
   const [paused, setPaused] = useState(false);
   const [held, setHeld] = useState(false);
+  const [typing, setTyping] = useState(false);
   const press = useRef(null);
   const last = cards.length; // the grid
 
@@ -34,6 +38,8 @@ export default function Story({ cards, data, startId, renderGrid }) {
   useEffect(() => {
     const onKey = (e) => {
       if (e.altKey || e.ctrlKey || e.metaKey) return;
+      // arrows and Space belong to a field being typed in
+      if (e.target instanceof Element && e.target.closest('input, select, textarea')) return;
       if (e.key === 'ArrowRight') { e.preventDefault(); go(1); }
       else if (e.key === 'ArrowLeft') { e.preventDefault(); go(-1); }
       else if (e.key === ' ' && e.target === document.body) { e.preventDefault(); setPaused((p) => !p); }
@@ -67,9 +73,15 @@ export default function Story({ cards, data, startId, renderGrid }) {
     }
   };
 
+  // a field left behind by a card change no longer holds the story
+  useEffect(() => { setTyping(false); }, [index]);
+
   const current = cards[index];
   const name = data.user?.name || data.user?.login;
-  const stopped = paused || held;
+  const stopped = paused || held || typing;
+  const toGrid = () => { setDir('next'); setIndex(last); };
+  const rawExtra = current ? extras[current.id] : null;
+  const extra = typeof rawExtra === 'function' ? rawExtra({ toGrid }) : rawExtra;
 
   return (
     <section
@@ -90,7 +102,17 @@ export default function Story({ cards, data, startId, renderGrid }) {
       </div>
 
       <nav className="ws-top" aria-label="Story">
-        <Link to="/" className="ws-link">Portfolio</Link>
+        <Link to="/wrapped" className="ws-link">Wrapped</Link>
+        {extra && (
+          <span
+            className="ws-top-extra"
+            key={`extra-${current.id}`}
+            onFocus={() => setTyping(true)}
+            onBlur={(e) => { if (!e.currentTarget.contains(e.relatedTarget)) setTyping(false); }}
+          >
+            {extra}
+          </span>
+        )}
         <span className="sr-only" aria-live="polite">
           {current ? `Carte ${index + 1} sur ${cards.length}` : 'Toutes les cartes'}
         </span>
@@ -125,7 +147,8 @@ export default function Story({ cards, data, startId, renderGrid }) {
             <button type="button" className="ws-tap ws-tap--next" aria-label={index === last - 1 ? 'Voir toutes les cartes' : 'Carte suivante'} onClick={onTap(1)} />
           </div>
         </div>
-      ) : (
+      ) : null}
+      {current ? null : (
         renderGrid((id) => { setDir('next'); setIndex(cards.findIndex((c) => c.id === id)); })
       )}
     </section>

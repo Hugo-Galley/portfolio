@@ -60,7 +60,11 @@ const SEO_TRANSLATIONS = {
       description: 'Numera : application auto-hébergée de suivi de budget, d\'épargne et d\'investissements (FastAPI, React, SQLite, Docker).',
     },
     '/wrapped': {
-      title: 'Wrapped 2026 - Hugo Galley',
+      title: 'Wrapped 2026 | Ton année sur GitHub en cartes - Hugo Galley',
+      description: 'Entre ton pseudo GitHub et revis ton année 2026 en cartes : contributions, série record, lignes écrites, langages, heures de code et projet de l\'année.',
+    },
+    '/wrapped/Hugo-Galley': {
+      title: 'Wrapped 2026 de Hugo Galley',
       description: 'Mon année 2026 sur GitHub en vrais chiffres : contributions, série record, lignes écrites, langages, projet de l\'année et open source.',
     },
   },
@@ -98,7 +102,11 @@ const SEO_TRANSLATIONS = {
       description: 'Numera: self-hosted app to track budget, savings and investments (FastAPI, React, SQLite, Docker).',
     },
     '/wrapped': {
-      title: 'Wrapped 2026 - Hugo Galley',
+      title: 'Wrapped 2026 | Your year on GitHub in cards - Hugo Galley',
+      description: 'Enter your GitHub username and replay your 2026 in cards (page in French): contributions, longest streak, lines written, languages, coding hours and project of the year.',
+    },
+    '/wrapped/Hugo-Galley': {
+      title: 'Wrapped 2026 of Hugo Galley',
       description: 'My 2026 on GitHub in real numbers (page in French): contributions, longest streak, lines written, languages, project of the year and open source.',
     },
   },
@@ -117,7 +125,15 @@ export default function SeoManager() {
   const canonicalPath = lookupPath === '/' ? '/' : `${lookupPath}/`;
 
   const translations = SEO_TRANSLATIONS[language] || SEO_TRANSLATIONS['en'];
-  const seo = translations[lookupPath] || {
+  // a visitor's Wrapped (/wrapped/<login>): its own title, never indexed
+  const visitor = /^\/wrapped\/([^/]+)$/.exec(lookupPath);
+  const seo = translations[lookupPath] || (visitor && {
+    title: `Wrapped 2026 de @${visitor[1]} - Hugo Galley`,
+    description: language === 'fr'
+      ? `L'année 2026 de @${visitor[1]} sur GitHub, en vrais chiffres publics.`
+      : `@${visitor[1]}'s 2026 on GitHub, in real public numbers (page in French).`,
+    noIndex: true,
+  }) || {
     title: language === 'fr' ? 'Page introuvable | Hugo Galley' : 'Page Not Found | Hugo Galley',
     description: language === 'fr' ? 'La page demandée est introuvable.' : 'The requested page could not be found.',
     noIndex: true,

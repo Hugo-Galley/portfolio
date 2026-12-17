@@ -49,11 +49,11 @@ describe('a visitor\'s cards speak to them', () => {
   });
   test('hours names the time zone', () => {
     render(<HoursCard data={{ ...visitor, hours: fixture.hours, persona: fixture.persona }} />);
-    expect(screen.getByText('Heures en Europe/Paris')).toBeInTheDocument();
+    expect(screen.getByText('heures en Europe/Paris · 2026')).toBeInTheDocument();
   });
-  test('the footer is the visitor\'s own address', () => {
+  test('the footer is the Wrapped home, for everyone', () => {
     render(<RecapCard data={visitor} />);
-    expect(screen.getByText('galleyhugo.com/wrapped/perber')).toBeInTheDocument();
+    expect(screen.getByText('galleyhugo.com/wrapped')).toBeInTheDocument();
   });
 });
 
@@ -65,6 +65,16 @@ describe('Hugo\'s cards are unchanged', () => {
   });
   test('no time zone line', () => {
     render(<HoursCard data={fixture} />);
-    expect(screen.queryByText(/Heures en/)).not.toBeInTheDocument();
+    expect(screen.queryByText(/heures en/)).not.toBeInTheDocument();
+  });
+});
+
+describe('HistoryCard', () => {
+  test('shows at most the last 5 years, so the bars always fit', async () => {
+    const { default: HistoryCard } = await import('./cards/HistoryCard');
+    const history = Array.from({ length: 14 }, (_, i) => ({ year: 2013 + i, contributions: i + 1 }));
+    const { container } = render(<HistoryCard data={{ ...fixture, history }} />);
+    expect([...container.querySelectorAll('.history-year')].map((n) => n.textContent)).toEqual(['2022', '2023', '2024', '2025', '2026']);
+    expect(screen.getByText('depuis 2022')).toBeInTheDocument();
   });
 });

@@ -1,40 +1,14 @@
 import { useEffect, useMemo, useState } from 'react';
 import { useSearchParams } from 'react-router-dom';
 import { CARDS } from './cards';
-import { cardFileName, CARDS_DIR, PDF_PATH } from './cardIds';
 import Story from './Story';
-import { voice } from './format';
+import RecapGrid from './RecapGrid';
 import './Wrapped.css';
 
 // Written by `npm run wrapped:collect`. Read through a glob so the site still builds
 // (and says the numbers are missing) on a checkout without the file.
 const files = import.meta.glob('../data/wrapped-2026.json', { eager: true, import: 'default' });
-const DATA = files['../data/wrapped-2026.json'] ?? null;
-
-function RecapGrid({ cards, data, onOpen }) {
-  return (
-    <div className="ws-grid">
-      <div className="ws-grid-head">
-        <h2>{`${voice(data, 'Mon', 'Ton')} ${data.year} en ${cards.length} cartes`}</h2>
-        <a className="ws-button" href={PDF_PATH} download>Télécharger le carrousel PDF</a>
-      </div>
-      <ul className="ws-grid-list">
-        {cards.map((c) => (
-          <li key={c.id}>
-            <div className="wrapped-frame wrapped-frame--thumb">
-              <c.Component data={data} />
-              <button type="button" className="ws-thumb-open" onClick={() => onOpen(c.id)} aria-label={`Ouvrir la carte ${c.id} dans la story`} />
-            </div>
-            <a className="ws-download" href={`${CARDS_DIR}/${cardFileName(c.id)}`} download>
-              Télécharger en PNG
-              <span className="sr-only">{`, carte ${c.id}`}</span>
-            </a>
-          </li>
-        ))}
-      </ul>
-    </div>
-  );
-}
+export const DATA = files['../data/wrapped-2026.json'] ?? null;
 
 // The export modes are for scripts/wrapped/export-cards.mjs: one card alone at scale 1
 // (?export=1&card=<id>), or every card stacked one per printed page (?export=all).
@@ -89,6 +63,7 @@ export default function WrappedPage({ data = DATA }) {
       cards={cards}
       data={data}
       startId={mounted ? params.get('card') : null}
+      extras={{ recap: ({ toGrid }) => <button type="button" className="ws-link ws-cta" onClick={toGrid}>Et toi ?</button> }}
       renderGrid={(open) => <RecapGrid cards={cards} data={data} onOpen={open} />}
     />
   );

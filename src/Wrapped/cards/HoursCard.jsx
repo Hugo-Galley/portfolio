@@ -8,7 +8,7 @@ export default function HoursCard({ data }) {
   const max = Math.max(...hours);
   const peak = argmax(hours);
   return (
-    <CardShell id="hours" data={data}>
+    <CardShell id="hours" data={data} headNote={data.timeZone && `heures en ${data.timeZone}`}>
       <h2 className="wc-title wc-title--huge k-slam">{persona?.label || `Pic à ${peak}h`}</h2>
       {persona?.detail && <p className="wc-sub k-wipe" style={{ '--i': 2 }}>{persona.detail}</p>}
       <div className="hours" role="img" aria-label={`Commits par heure, pic à ${peak}h avec ${hours[peak]} commits`}>
@@ -27,7 +27,6 @@ export default function HoursCard({ data }) {
           {[0, 6, 12, 18].map((h) => <span key={h} style={{ gridColumn: h + 1 }}>{`${h}h`}</span>)}
         </div>
       </div>
-      {data.timeZone && <p className="wc-note k-up" style={{ '--i': 4 }}>{`Heures en ${data.timeZone}`}</p>}
     </CardShell>
   );
 }

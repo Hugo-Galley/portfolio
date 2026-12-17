@@ -17,7 +17,8 @@ import Phantom from './PagesProjects/Phantom';
 import Numera from './PagesProjects/Numera';
 import EasyWorkEnv from './PagesProjects/EasyWorkEnv';
 import CleanFeed from './PagesProjects/CleanFeed';
-import WrappedPage from './Wrapped/WrappedPage';
+import WrappedHome from './Wrapped/WrappedHome';
+import VisitorPage from './Wrapped/VisitorPage';
 
 /* Project pages are small (one shared layout): bundled with the app rather than lazy-loaded,
    so hydrating a pre-rendered project page never hits a loading state (React error #418) */
@@ -42,7 +43,8 @@ function App() {
           <Route path='/easyworkenv' element={<EasyWorkEnv/>}/>
           <Route path="/numera" element={<Numera />} />
           <Route path="/clean-feed" element={<CleanFeed />} />
-          <Route path="/wrapped" element={<WrappedPage />} />
+          <Route path="/wrapped" element={<WrappedHome />} />
+          <Route path="/wrapped/:login" element={<VisitorPage />} />
           <Route path="*" element={<NotFound/>} />
         </Routes>
       </main>

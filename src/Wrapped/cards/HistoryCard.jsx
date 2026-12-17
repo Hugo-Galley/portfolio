@@ -4,7 +4,8 @@ import { formatNumber } from '../format';
 const DECIMAL = new Intl.NumberFormat('fr-FR', { maximumFractionDigits: 1 });
 
 export default function HistoryCard({ data }) {
-  const h = data.history;
+  // the last 5 years at most: more bars would not fit the card
+  const h = data.history.slice(-5);
   const first = h[0];
   const last = h[h.length - 1];
   const max = Math.max(...h.map((y) => y.contributions), 1);

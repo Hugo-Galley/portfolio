@@ -9,14 +9,14 @@ const node = (oid, date, add, del, msg) => ({
   oid, authoredDate: date, additions: add, deletions: del, messageHeadline: msg, parents: { totalCount: 1 },
 });
 
-function fakeGithub({ user = true, commitRepos = [[repo('perber', 'leafwiki'), 10], [repo('perber', 'tools'), 3], [repo('perber', 'hidden', true), 50]], more = false } = {}) {
+function fakeGithub({ createdAt = '2025-05-01T00:00:00Z', user = true, commitRepos = [[repo('perber', 'leafwiki'), 10], [repo('perber', 'tools'), 3], [repo('perber', 'hidden', true), 50]], more = false } = {}) {
   const calls = [];
   const graphql = async (query, v) => {
     calls.push(query);
     if (query.includes('contributionCalendar { totalContributions weeks')) {
       if (!user) return { user: null };
       return { user: {
-        id: 'U1', login: 'perber', name: null, avatarUrl: 'a', createdAt: '2025-05-01T00:00:00Z',
+        id: 'U1', login: 'perber', name: null, avatarUrl: 'a', createdAt,
         contributionsCollection: {
           totalCommitContributions: 13, totalPullRequestContributions: 0, totalIssueContributions: 0, restrictedContributionsCount: 4,
           contributionCalendar: { totalContributions: 17, weeks: [{ contributionDays: [
@@ -27,7 +27,11 @@ function fakeGithub({ user = true, commitRepos = [[repo('perber', 'leafwiki'), 1
         },
       } };
     }
-    if (query.includes('y2025:')) return { user: { y2025: { contributionCalendar: { totalContributions: 3 } }, y2026: { contributionCalendar: { totalContributions: 17 } } } };
+    if (query.includes('y2026:')) {
+      const totals = { 2025: 3, 2026: 17 };
+      const years = [...query.matchAll(/y(\d{4}):/g)].map((m) => Number(m[1]));
+      return { user: Object.fromEntries(years.map((y) => [`y${y}`, { contributionCalendar: { totalContributions: totals[y] ?? 1 } }])) };
+    }
     if (query.includes('search(')) return { search: { pageInfo: { hasNextPage: false }, nodes: [] } };
     if (query.includes('history(')) {
       // like GitHub: a window only holds the commits of its own period
@@ -74,6 +78,14 @@ describe('buildWrapped', () => {
     expect(d.funniestCommit).toBeNull();
     expect(d).not.toHaveProperty('hours');
     expect(d).not.toHaveProperty('persona');
+  });
+
+  test('an old account only shows its last 5 years', async () => {
+    const gh = fakeGithub({ createdAt: '2013-12-06T20:42:08Z' });
+    await buildWrapped(gh, 'perber', 2026);
+    const q = gh.calls.find((c) => c.includes('y2026:'));
+    expect(q).toContain('y2022:');
+    expect(q).not.toContain('y2021:');
   });
 
   test('says when a repository history was capped', async () => {

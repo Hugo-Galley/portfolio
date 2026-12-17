@@ -6,12 +6,14 @@ import { longestStreak, bestDay } from './stats.mjs';
 
 const TOP_REPOS = 5;
 const MAX_PR_PAGES = 3;
+// the history card shows at most 5 years (like Hugo's, 2022-2026): more bars would not fit
+const HISTORY_YEARS = 5;
 
 const shortName = (full) => full.split('/').pop();
 const pick = (c) => (c ? { date: c.date, message: c.message, repo: shortName(c.repo) } : null);
 
 export async function buildWrapped(graphql, login, year = 2026, { maxPagesPerWindow = 2 } = {}) {
-  const gh = await fetchYear(graphql, login, year, { publicOnly: true, maxPrPages: MAX_PR_PAGES });
+  const gh = await fetchYear(graphql, login, year, { publicOnly: true, maxPrPages: MAX_PR_PAGES, fromYear: year - HISTORY_YEARS + 1 });
   if (!gh) return null;
 
   const top = gh.repos.filter((r) => r.commits > 0).slice(0, TOP_REPOS);

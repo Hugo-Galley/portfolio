@@ -32,7 +32,7 @@ export default function GlobeHost() {
   const home = pathname === '/' || pathname === '/index.html';
   const index = projectIndex(pathname);
   // the Wrapped story covers the whole screen: no globe behind it
-  if (!mounted || !isDesktop || /^\/wrapped\/?$/.test(pathname)) return null;
+  if (!mounted || !isDesktop || /^\/wrapped(\/|$)/.test(pathname)) return null;
   const page = home ? null : index >= 0 ? index : 'lost';
   return (
     <Suspense fallback={null}>

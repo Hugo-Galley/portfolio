@@ -29,6 +29,7 @@ const ROUTES = [
   '/numera/',
   '/clean-feed/',
   '/wrapped/',
+  '/wrapped/Hugo-Galley/',
 ];
 
 /**

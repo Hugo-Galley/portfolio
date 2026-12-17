@@ -92,3 +92,12 @@ Le schéma JSON reste celui de la Task 2. Seules deux clés sont ajoutées, et e
 - Les textes des visiteurs sont au « tu ».
 - `/wrapped/:login` n'est pas indexé.
 - Pour plus tard, au déploiement : il faudra ajouter le domaine du Worker au `connect-src` de la CSP, qui vit dans la règle Cloudflare de Hugo, et créer le KV, le secret et la route. Rien de tout ça n'est fait sans son accord.
+
+## Changements décidés par Hugo pendant l'implémentation (2026-12-17)
+Ils remplacent ce qui est écrit plus haut quand les deux se contredisent.
+- **`/wrapped` est l'accueil pour tout le monde** : un champ pour le pseudo GitHub, le **logo GitHub**, les couleurs des cartes, et quelques cartes de Hugo en éventail comme exemple, sans lien vers sa page. Le Wrapped de Hugo est servi sur **`/wrapped/Hugo-Galley`**, avec ses chiffres complets, ses PNG et son PDF. Il n'y a plus de redirection vers `/wrapped`.
+- **Le pied de toutes les cartes** est `galleyhugo.com/wrapped`.
+- **L'historique** couvre les 5 dernières années (2022 à 2026), et non plus depuis la création du compte. Avec 14 barres, la carte débordait.
+- **Mobile d'abord** : dans la story, le contenu 4:5 de la carte est centré dans l'écran, sur la hauteur laissée libre sous la barre du haut. Sur téléphone, les marges latérales sont plus fines. Aucune carte ne déborde, du téléphone (375×812) au bureau.
+- **Les contrôles** (fuseau, « Et toi ? ») sont dans la barre du haut, jamais par-dessus la carte. Le fuseau est écrit dans l'en-tête de la carte des heures (« heures en Europe/Paris · 2026 »).
+- **Statistiques** : chaque consultation envoie à Umami, auto-hébergé et sans cookie, l'événement `wrapped-view` avec `{ login, result }`. L'accueil le dit : « Les pseudos consultés sont comptés dans les statistiques de ce site, sans cookie. »

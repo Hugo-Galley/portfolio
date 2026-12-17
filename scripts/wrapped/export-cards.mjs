@@ -22,7 +22,7 @@ const BUILD_DIR = join(ROOT, 'build');
 const PUBLIC_DIR = join(ROOT, 'public');
 const OUT_CARDS = join(PUBLIC_DIR, CARDS_DIR);
 const OUT_PDF = join(PUBLIC_DIR, PDF_PATH);
-const ROUTE = '/wrapped/';
+const ROUTE = '/wrapped/Hugo-Galley/';
 const WIDTH = 1080;
 const HEIGHT = 1350;
 
